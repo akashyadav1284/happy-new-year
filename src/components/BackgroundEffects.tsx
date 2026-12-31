@@ -176,7 +176,6 @@ export function BackgroundEffects({
     petalCount > 0 &&
     (stage === "hero" ||
       stage === "memories-gallery" ||
-      stage === "love-book" ||
       stage === "love-letter" ||
       stage === "phase2-ending" ||
       stage === "wishing-garden" ||

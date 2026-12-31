@@ -11,7 +11,7 @@ import {
   X,
   ZoomIn,
   ZoomOut,
-  BookOpen,
+  Mail,
   Sparkles,
   Maximize2,
 } from "lucide-react";
@@ -386,7 +386,7 @@ export interface MemoryGalleryOverlayProps {
   webglSupported: boolean;
   onActiveIndexChange: (index: number) => void;
   onSelectMemory: (memory: MemoryPhoto | null) => void;
-  onContinueToBook: () => void;
+  onContinueToLetter: () => void;
 }
 
 export function MemoryGalleryOverlay({
@@ -397,7 +397,7 @@ export function MemoryGalleryOverlay({
   webglSupported,
   onActiveIndexChange,
   onSelectMemory,
-  onContinueToBook,
+  onContinueToLetter,
 }: MemoryGalleryOverlayProps) {
   const [zoom, setZoom] = useState(1);
   const [secretRevealed, setSecretRevealed] = useState(false);
@@ -636,11 +636,11 @@ export function MemoryGalleryOverlay({
 
         <MagneticButton
           type="button"
-          onClick={onContinueToBook}
+          onClick={onContinueToLetter}
           className="liquid-glass-light inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-sm sm:text-base font-sans font-semibold text-[#D6336C] shadow-[0_14px_38px_rgba(214,51,108,0.22)] hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
         >
-          <BookOpen className="w-4 h-4" />
-          <span>Open The Book of Us ♡</span>
+          <Mail className="w-4 h-4" />
+          <span>Things My Heart Wants To Say ♡</span>
         </MagneticButton>
       </div>
 

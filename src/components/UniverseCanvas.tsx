@@ -11,7 +11,6 @@ import { PortalTransition3D } from "@/components/PortalTransition";
 import { NewYearTransition3D } from "@/components/NewYearTransition";
 import { StoryTransition3D } from "@/components/StoryTransition";
 import { MemoryGallery3D } from "@/components/MemoryGallery";
-import { LoveBook3D } from "@/components/LoveBook";
 import { LoveLetter3D, type EnvelopeState } from "@/components/LoveLetter";
 import { Phase2Ending3D } from "@/components/Phase2Ending";
 import { QuizEntrance3D } from "@/components/phase3/QuizEntrance";
@@ -81,7 +80,6 @@ const CAMERA_OWNED_STAGES: ReadonlySet<ExperienceStage> = new Set([
   "newyear",
   "story-transition",
   "memories-gallery",
-  "love-book",
   "love-letter",
   "phase2-ending",
   "quiz-entrance",
@@ -139,9 +137,6 @@ export interface UniverseCanvasProps {
   storyTransitionProgress: number;
   galleryActiveIndex: number;
   selectedMemoryId: string | null;
-  bookOpen: boolean;
-  bookPage: number;
-  bookDragPreview: number;
   envelopeState: EnvelopeState;
   envelopeOpenProgress: number;
   discoveredWishIds: string[];
@@ -156,7 +151,6 @@ export interface UniverseCanvasProps {
   pointer: PointerOffset;
   capabilities: DeviceCapabilities;
   onSelectMemory: (memoryId: string) => void;
-  onToggleBookOpen: () => void;
   onTapSeal: () => void;
   onSelectWish: (wish: NewYearWish27) => void;
   onPullGiftRibbon: () => void;
@@ -178,9 +172,6 @@ export function UniverseCanvas({
   storyTransitionProgress,
   galleryActiveIndex,
   selectedMemoryId,
-  bookOpen,
-  bookPage,
-  bookDragPreview,
   envelopeState,
   envelopeOpenProgress,
   discoveredWishIds,
@@ -195,7 +186,6 @@ export function UniverseCanvas({
   pointer,
   capabilities,
   onSelectMemory,
-  onToggleBookOpen,
   onTapSeal,
   onSelectWish,
   onPullGiftRibbon,
@@ -208,7 +198,6 @@ export function UniverseCanvas({
     stage === "hero" ||
     stage === "story-transition" ||
     stage === "memories-gallery" ||
-    stage === "love-book" ||
     stage === "love-letter" ||
     stage === "phase2-ending" ||
     stage === "quiz-entrance" ||
@@ -275,7 +264,6 @@ export function UniverseCanvas({
 
   const allowCanvasClicks =
     stage === "memories-gallery" ||
-    stage === "love-book" ||
     stage === "love-letter" ||
     stage === "wishing-garden" ||
     stage === "gift-box";
@@ -443,21 +431,6 @@ export function UniverseCanvas({
               tier={capabilities.tier}
               reducedMotion={capabilities.prefersReducedMotion}
               onSelect={(mem) => onSelectMemory(mem.id)}
-            />
-          )}
-
-          {/* Phase 2: Realistic 3D Love Story Book */}
-          {stage === "love-book" && (
-            <LoveBook3D
-              memories={content.memories}
-              quotes={content.quotes}
-              isOpen={bookOpen}
-              currentPage={bookPage}
-              dragPreview={bookDragPreview}
-              pointer={pointer}
-              tier={capabilities.tier}
-              reducedMotion={capabilities.prefersReducedMotion}
-              onToggleOpen={onToggleBookOpen}
             />
           )}
 

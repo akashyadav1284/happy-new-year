@@ -6,7 +6,6 @@ export type ExperienceStage =
   | "hero"
   | "story-transition"
   | "memories-gallery"
-  | "love-book"
   | "love-letter"
   | "phase2-ending"
   | "quiz-entrance"

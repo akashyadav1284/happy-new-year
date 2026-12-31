@@ -22,7 +22,6 @@ import { MusicController } from "@/components/MusicController";
 import { RomanticMicroInteractions } from "@/components/RomanticMicroInteractions";
 import { StoryTransitionOverlay } from "@/components/StoryTransition";
 import { MemoryGalleryOverlay } from "@/components/MemoryGallery";
-import { LoveBookOverlay } from "@/components/LoveBook";
 import { LoveLetterOverlay, type EnvelopeState } from "@/components/LoveLetter";
 import { Phase2EndingOverlay } from "@/components/Phase2Ending";
 import { QuizEntranceOverlay } from "@/components/phase3/QuizEntrance";
@@ -83,7 +82,6 @@ export function UniverseExperience({
   phase3Content,
   hasCustomAudioFile,
   hasCoverArt,
-  hasPageTurnSfx,
   dbConfigured = false,
   customisation,
 }: UniverseExperienceProps) {
@@ -110,12 +108,8 @@ export function UniverseExperience({
   const [storyTransitionProgress, setStoryTransitionProgress] = useState(0);
   const [galleryActiveIndex, setGalleryActiveIndex] = useState(0);
   const [selectedMemoryId, setSelectedMemoryId] = useState<string | null>(null);
-  const [bookOpen, setBookOpen] = useState(false);
-  const [bookPage, setBookPage] = useState(0);
-  const [bookDragPreview, setBookDragPreview] = useState(0);
   const [envelopeState, setEnvelopeState] = useState<EnvelopeState>("sealed");
   const [envelopeOpenProgress, setEnvelopeOpenProgress] = useState(0);
-  const [isMusicMuted, setIsMusicMuted] = useState(false);
 
   // Phase 3 session state
   const [sessionDraft, setSessionDraft] = useState<Phase3SessionSubmission>(
@@ -413,8 +407,6 @@ export function UniverseExperience({
     setApproachProgress(0);
     setStoryTransitionProgress(0);
     setSelectedMemoryId(null);
-    setBookOpen(false);
-    setBookPage(0);
     setEnvelopeState("sealed");
     setEnvelopeOpenProgress(0);
     setGiftOpen(false);
@@ -427,13 +419,6 @@ export function UniverseExperience({
     setStoryTransitionProgress(0);
     setSelectedMemoryId(null);
     setStage("story-transition");
-  }, []);
-
-  const enterBook = useCallback(() => {
-    setSelectedMemoryId(null);
-    setBookOpen(false);
-    setBookPage(0);
-    setStage("love-book");
   }, []);
 
   const enterLetter = useCallback(() => {
@@ -496,7 +481,6 @@ export function UniverseExperience({
   const isPhase2Stage =
     stage === "story-transition" ||
     stage === "memories-gallery" ||
-    stage === "love-book" ||
     stage === "love-letter" ||
     stage === "phase2-ending";
 
@@ -533,7 +517,6 @@ export function UniverseExperience({
 
   const showPhase2Nav =
     stage === "memories-gallery" ||
-    stage === "love-book" ||
     stage === "love-letter" ||
     stage === "phase2-ending";
 
@@ -564,9 +547,6 @@ export function UniverseExperience({
           storyTransitionProgress={storyTransitionProgress}
           galleryActiveIndex={galleryActiveIndex}
           selectedMemoryId={selectedMemoryId}
-          bookOpen={bookOpen}
-          bookPage={bookPage}
-          bookDragPreview={bookDragPreview}
           envelopeState={envelopeState}
           envelopeOpenProgress={envelopeOpenProgress}
           discoveredWishIds={sessionDraft.discoveredWishIds}
@@ -585,7 +565,6 @@ export function UniverseExperience({
             if (idx >= 0) setGalleryActiveIndex(idx);
             setSelectedMemoryId(id);
           }}
-          onToggleBookOpen={() => setBookOpen((prev) => !prev)}
           onTapSeal={handleTapSeal}
           onSelectWish={handleDiscoverWish}
           onPullGiftRibbon={handlePullGiftRibbon}
@@ -646,7 +625,6 @@ export function UniverseExperience({
           {[
             { id: "hero" as const, label: "2027" },
             { id: "memories-gallery" as const, label: "Gallery" },
-            { id: "love-book" as const, label: "Book" },
             { id: "love-letter" as const, label: "Letter" },
           ].map((item) => {
             const active = stage === item.id;
@@ -655,8 +633,7 @@ export function UniverseExperience({
                 key={item.id}
                 type="button"
                 onClick={() => {
-                  if (item.id === "love-book") enterBook();
-                  else if (item.id === "love-letter") enterLetter();
+                  if (item.id === "love-letter") enterLetter();
                   else {
                     setSelectedMemoryId(null);
                     setStage(item.id);
@@ -726,7 +703,6 @@ export function UniverseExperience({
         isBrightWorld={isBrightWorld}
         onReplay={handleReplay}
         showReplay={stage !== "loading"}
-        onMuteChange={setIsMusicMuted}
         enabled={customisation?.music.enabled ?? true}
         loop={customisation?.music.loop ?? true}
       />
@@ -810,24 +786,6 @@ export function UniverseExperience({
             webglSupported={capabilities.webglSupported}
             onActiveIndexChange={setGalleryActiveIndex}
             onSelectMemory={(mem) => setSelectedMemoryId(mem ? mem.id : null)}
-            onContinueToBook={enterBook}
-          />
-        )}
-
-        {stage === "love-book" && (
-          <LoveBookOverlay
-            key="love-book"
-            memories={content.memories}
-            quotes={content.quotes}
-            isOpen={bookOpen}
-            currentPage={bookPage}
-            webglSupported={capabilities.webglSupported}
-            hasPageTurnSfx={hasPageTurnSfx}
-            pageTurnSfxSrc={content.music.pageTurnSfxSrc}
-            isMuted={isMusicMuted}
-            onOpenBook={() => setBookOpen(true)}
-            onPageChange={setBookPage}
-            onDragPreviewChange={setBookDragPreview}
             onContinueToLetter={enterLetter}
           />
         )}
