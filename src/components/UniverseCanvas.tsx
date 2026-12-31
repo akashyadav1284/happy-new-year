@@ -23,18 +23,11 @@ import type {
 } from "@/types/universe";
 import type { UniverseContentBundle } from "@/types/content";
 import type {
-  NewYearWish27,
   Phase3ContentBundle,
   RoseReason,
 } from "@/types/phase3";
 
-// Lazy-load heavy Phase 3 3D environments so initial bundle stays lean
-const LazyWishingGarden3D = lazy(() =>
-  import("@/components/phase3/WishingGarden3D").then((m) => ({
-    default: m.WishingGarden3D,
-  }))
-);
-
+// Lazy-load heavy Phase 3 & Phase 5 3D environments so initial bundle stays lean
 const LazyGiftBox3D = lazy(() =>
   import("@/components/phase3/GiftBox3D").then((m) => ({
     default: m.GiftBox3D,
@@ -83,7 +76,6 @@ const CAMERA_OWNED_STAGES: ReadonlySet<ExperienceStage> = new Set([
   "love-letter",
   "phase2-ending",
   "quiz-entrance",
-  "wishing-garden",
   "gift-box",
   "our-forever",
 ]);
@@ -139,8 +131,6 @@ export interface UniverseCanvasProps {
   selectedMemoryId: string | null;
   envelopeState: EnvelopeState;
   envelopeOpenProgress: number;
-  discoveredWishIds: string[];
-  activeWishId: string | null;
   giftOpen: boolean;
   giftOpenProgress: number;
   selectedRoseId: string | null;
@@ -152,7 +142,6 @@ export interface UniverseCanvasProps {
   capabilities: DeviceCapabilities;
   onSelectMemory: (memoryId: string) => void;
   onTapSeal: () => void;
-  onSelectWish: (wish: NewYearWish27) => void;
   onPullGiftRibbon: () => void;
   onSelectRose: (rose: RoseReason) => void;
   onCanvasReady: () => void;
@@ -174,8 +163,6 @@ export function UniverseCanvas({
   selectedMemoryId,
   envelopeState,
   envelopeOpenProgress,
-  discoveredWishIds,
-  activeWishId,
   giftOpen,
   giftOpenProgress,
   selectedRoseId,
@@ -187,7 +174,6 @@ export function UniverseCanvas({
   capabilities,
   onSelectMemory,
   onTapSeal,
-  onSelectWish,
   onPullGiftRibbon,
   onSelectRose,
   onCanvasReady,
@@ -202,10 +188,7 @@ export function UniverseCanvas({
     stage === "phase2-ending" ||
     stage === "quiz-entrance" ||
     stage === "love-quiz" ||
-    stage === "mini-games" ||
-    stage === "scratch-cards" ||
     stage === "gift-box" ||
-    stage === "open-when" ||
     stage === "her-reply" ||
     stage === "bucket-list";
 
@@ -265,7 +248,6 @@ export function UniverseCanvas({
   const allowCanvasClicks =
     stage === "memories-gallery" ||
     stage === "love-letter" ||
-    stage === "wishing-garden" ||
     stage === "gift-box";
 
   if (!capabilities.webglSupported) return null;
@@ -462,21 +444,6 @@ export function UniverseCanvas({
               tier={capabilities.tier}
               reducedMotion={capabilities.prefersReducedMotion}
             />
-          )}
-
-          {/* Phase 3: Lazy-Loaded 3D Magical Wishing Garden */}
-          {stage === "wishing-garden" && (
-            <Suspense fallback={null}>
-              <LazyWishingGarden3D
-                wishes={phase3Content.wishes27}
-                discoveredIds={discoveredWishIds}
-                activeWishId={activeWishId}
-                pointer={pointer}
-                tier={capabilities.tier}
-                reducedMotion={capabilities.prefersReducedMotion}
-                onSelectWish={onSelectWish}
-              />
-            </Suspense>
           )}
 
           {/* Phase 3: Lazy-Loaded 3D Virtual Gift Box */}

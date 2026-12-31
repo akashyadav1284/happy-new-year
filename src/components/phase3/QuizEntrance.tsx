@@ -163,13 +163,13 @@ export function QuizEntrance3D({
 export interface QuizEntranceOverlayProps {
   webglSupported: boolean;
   onStartQuiz: () => void;
-  onSkipToGames: () => void;
+  onSkipToGift: () => void;
 }
 
 export function QuizEntranceOverlay({
   webglSupported,
   onStartQuiz,
-  onSkipToGames,
+  onSkipToGift,
 }: QuizEntranceOverlayProps) {
   return (
     <motion.section
@@ -212,10 +212,10 @@ export function QuizEntranceOverlay({
 
           <button
             type="button"
-            onClick={onSkipToGames}
+            onClick={onSkipToGift}
             className="inline-flex items-center gap-1.5 text-xs font-sans text-[#261327]/70 hover:text-[#D6336C] transition-colors cursor-pointer py-1"
           >
-            <span>Skip to Mini-Games</span>
+            <span>Skip to Virtual Gift</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>

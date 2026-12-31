@@ -6,18 +6,13 @@ import {
   LayoutDashboard,
   Settings,
   Image as ImageIcon,
-  BookOpen,
   HeartHandshake,
   Music,
   ListChecks,
   MessageSquareHeart,
   Mail,
-  Flower2,
-  Sparkles,
-  MailOpen,
   Gift,
   CheckSquare,
-  Gamepad2,
   Bell,
   ShieldCheck,
   ExternalLink,
@@ -37,7 +32,6 @@ import type {
 } from "@/components/admin/types";
 import { AssetPickerModal } from "@/components/admin/AssetPickerModal";
 import {
-  GameResponsesPanel,
   HerLettersInboxPanel,
   NotificationsPanel,
   QuizResponsesPanel,
@@ -48,12 +42,9 @@ import {
   LoveLetterEditorPanel,
   MemoriesManagerPanel,
   MusicManagerPanel,
-  OpenWhenManagerPanel,
   QuizBuilderPanel,
-  ScratchCardsManagerPanel,
   SecurityPanel,
   SettingsEditorPanel,
-  WishesManagerPanel,
 } from "@/components/admin/AdminCmsSections";
 
 interface SidebarItem {
@@ -253,7 +244,6 @@ export function AdminDashboard({ dbConfigured }: { dbConfigured: boolean }) {
     { id: "overview", label: "Dashboard Overview", icon: LayoutDashboard },
     { id: "settings", label: "Website Settings", icon: Settings },
     { id: "photos", label: "Local Photo Manager", icon: ImageIcon },
-    { id: "book", label: "Memory Book Manager", icon: BookOpen },
     { id: "letter", label: "Love Letter Editor", icon: HeartHandshake },
     { id: "music", label: "Music Manager", icon: Music },
     { id: "quiz-builder", label: "Quiz Builder", icon: ListChecks },
@@ -269,12 +259,8 @@ export function AdminDashboard({ dbConfigured }: { dbConfigured: boolean }) {
       icon: Mail,
       badge: stats?.unreadRepliesCount,
     },
-    { id: "wishes", label: "Wishing Garden", icon: Flower2 },
-    { id: "scratch-cards", label: "Scratch Cards", icon: Sparkles },
-    { id: "open-when", label: "Open When Letters", icon: MailOpen },
     { id: "gifts", label: "Virtual Gifts", icon: Gift },
     { id: "bucket-list", label: "Bucket List", icon: CheckSquare },
-    { id: "games", label: "Game Responses", icon: Gamepad2 },
     {
       id: "notifications",
       label: "Notifications",
@@ -491,7 +477,7 @@ export function AdminDashboard({ dbConfigured }: { dbConfigured: boolean }) {
                   <StatCard
                     label="Bucket List Ticked"
                     value={stats?.selectedBucketCount ?? 0}
-                    sub={`${stats?.wishesCount ?? 27} wishes active`}
+                    sub={`${stats?.memoriesCount ?? 0} memories`}
                     onClick={() => setActiveSection("bucket-list")}
                   />
                   <StatCard
@@ -514,9 +500,7 @@ export function AdminDashboard({ dbConfigured }: { dbConfigured: boolean }) {
                     onNavigate={(type) => {
                       if (type === "quiz") setActiveSection("quiz-responses");
                       else if (type === "letter") setActiveSection("her-letters");
-                      else if (type === "wish") setActiveSection("wishes");
                       else if (type === "bucket") setActiveSection("bucket-list");
-                      else if (type === "game") setActiveSection("games");
                     }}
                   />
                 )}
@@ -532,16 +516,15 @@ export function AdminDashboard({ dbConfigured }: { dbConfigured: boolean }) {
               />
             )}
 
-            {(activeSection === "photos" || activeSection === "book") &&
-              content && (
-                <MemoriesManagerPanel
-                  mode={activeSection}
-                  memories={content.memories}
-                  saving={saving}
-                  onOpenAssetPicker={setPickerRequest}
-                  onSave={(data) => saveCmsSection("memories", data)}
-                />
-              )}
+            {activeSection === "photos" && content && (
+              <MemoriesManagerPanel
+                mode="photos"
+                memories={content.memories}
+                saving={saving}
+                onOpenAssetPicker={setPickerRequest}
+                onSave={(data) => saveCmsSection("memories", data)}
+              />
+            )}
 
             {activeSection === "letter" && content && (
               <LoveLetterEditorPanel
@@ -585,30 +568,6 @@ export function AdminDashboard({ dbConfigured }: { dbConfigured: boolean }) {
               />
             )}
 
-            {activeSection === "wishes" && content && (
-              <WishesManagerPanel
-                wishes={content.wishes}
-                saving={saving}
-                onSave={(data) => saveCmsSection("wishes", data)}
-              />
-            )}
-
-            {activeSection === "scratch-cards" && content && (
-              <ScratchCardsManagerPanel
-                cards={content.scratchCards}
-                saving={saving}
-                onSave={(data) => saveCmsSection("scratchCards", data)}
-              />
-            )}
-
-            {activeSection === "open-when" && content && (
-              <OpenWhenManagerPanel
-                letters={content.openWhenLetters}
-                saving={saving}
-                onSave={(data) => saveCmsSection("openWhenLetters", data)}
-              />
-            )}
-
             {activeSection === "gifts" && content && (
               <GiftsManagerPanel
                 giftMessage={content.giftMessage}
@@ -626,10 +585,6 @@ export function AdminDashboard({ dbConfigured }: { dbConfigured: boolean }) {
               />
             )}
 
-            {activeSection === "games" && responses && (
-              <GameResponsesPanel gameResponses={responses.gameResponses} />
-            )}
-
             {activeSection === "notifications" && (
               <NotificationsPanel
                 notifications={notifications}
@@ -640,9 +595,7 @@ export function AdminDashboard({ dbConfigured }: { dbConfigured: boolean }) {
                 onNavigate={(type) => {
                   if (type === "quiz") setActiveSection("quiz-responses");
                   else if (type === "letter") setActiveSection("her-letters");
-                  else if (type === "wish") setActiveSection("wishes");
                   else if (type === "bucket") setActiveSection("bucket-list");
-                  else if (type === "game") setActiveSection("games");
                 }}
               />
             )}

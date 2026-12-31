@@ -26,11 +26,7 @@ import { LoveLetterOverlay, type EnvelopeState } from "@/components/LoveLetter";
 import { Phase2EndingOverlay } from "@/components/Phase2Ending";
 import { QuizEntranceOverlay } from "@/components/phase3/QuizEntrance";
 import { LoveQuiz } from "@/components/phase3/LoveQuiz";
-import { MiniGamesChapter } from "@/components/phase3/MiniGames";
-import { WishingGardenOverlay } from "@/components/phase3/WishingGarden";
-import { ScratchCardsChapter } from "@/components/phase3/ScratchCards";
 import { GiftBoxOverlay } from "@/components/phase3/GiftBox";
-import { OpenWhenLettersChapter } from "@/components/phase3/OpenWhenLetters";
 import { HerPersonalReplyChapter } from "@/components/phase3/HerPersonalReply";
 import { BucketListChapter } from "@/components/phase3/BucketList";
 import { Phase3EndingOverlay } from "@/components/phase3/Phase3Ending";
@@ -46,7 +42,6 @@ import type { GrandFinaleStep } from "@/components/phase5/GrandFinale3D";
 import { GrandFinaleOverlay } from "@/components/phase5/GrandFinale";
 import type { UniverseContentBundle } from "@/types/content";
 import type {
-  NewYearWish27,
   Phase3ContentBundle,
   Phase3SessionSubmission,
   RoseReason,
@@ -128,7 +123,6 @@ export function UniverseExperience({
   const [submissionStatus, setSubmissionStatus] = useState<SubmissionStatus>(
     INITIAL_SUBMISSION_STATUS
   );
-  const [activeWishId, setActiveWishId] = useState<string | null>(null);
   const [giftOpen, setGiftOpen] = useState(false);
   const [giftOpenProgress, setGiftOpenProgress] = useState(0);
   const [selectedRoseId, setSelectedRoseId] = useState<string | null>(
@@ -447,26 +441,6 @@ export function UniverseExperience({
     []
   );
 
-  const handleDiscoverWish = useCallback(
-    (wish: NewYearWish27) => {
-      setActiveWishId(wish.id);
-      if (!sessionDraft.discoveredWishIds.includes(wish.id)) {
-        updateSessionDraft({
-          discoveredWishIds: [...sessionDraft.discoveredWishIds, wish.id],
-        });
-      }
-    },
-    [sessionDraft.discoveredWishIds, updateSessionDraft]
-  );
-
-  const handleRevealAllWishes = useCallback(() => {
-    const allIds = phase3Content.wishes27.map((w) => w.id);
-    updateSessionDraft({ discoveredWishIds: allIds });
-    if (!activeWishId && phase3Content.wishes27[0]) {
-      setActiveWishId(phase3Content.wishes27[0].id);
-    }
-  }, [activeWishId, phase3Content.wishes27, updateSessionDraft]);
-
   const handlePullGiftRibbon = useCallback(() => {
     if (!giftOpen) {
       setGiftOpenProgress(0);
@@ -487,11 +461,7 @@ export function UniverseExperience({
   const isPhase3Stage =
     stage === "quiz-entrance" ||
     stage === "love-quiz" ||
-    stage === "mini-games" ||
-    stage === "wishing-garden" ||
-    stage === "scratch-cards" ||
     stage === "gift-box" ||
-    stage === "open-when" ||
     stage === "her-reply" ||
     stage === "bucket-list" ||
     stage === "phase3-ending" ||
@@ -502,15 +472,11 @@ export function UniverseExperience({
     stage === "hero" ||
     isPhase2Stage ||
     (isPhase3Stage &&
-      stage !== "wishing-garden" &&
       stage !== "phase3-ending" &&
       stage !== "our-forever");
 
   const selectedMemory =
     content.memories.find((m) => m.id === selectedMemoryId) ?? null;
-
-  const activeWish =
-    phase3Content.wishes27.find((w) => w.id === activeWishId) ?? null;
 
   const selectedRose =
     phase3Content.giftBox.roses.find((r) => r.id === selectedRoseId) ?? null;
@@ -522,11 +488,7 @@ export function UniverseExperience({
 
   const showPhase3Nav =
     stage === "love-quiz" ||
-    stage === "mini-games" ||
-    stage === "wishing-garden" ||
-    stage === "scratch-cards" ||
     stage === "gift-box" ||
-    stage === "open-when" ||
     stage === "her-reply" ||
     stage === "bucket-list";
 
@@ -549,8 +511,6 @@ export function UniverseExperience({
           selectedMemoryId={selectedMemoryId}
           envelopeState={envelopeState}
           envelopeOpenProgress={envelopeOpenProgress}
-          discoveredWishIds={sessionDraft.discoveredWishIds}
-          activeWishId={activeWishId}
           giftOpen={giftOpen}
           giftOpenProgress={giftOpenProgress}
           selectedRoseId={selectedRoseId}
@@ -566,7 +526,6 @@ export function UniverseExperience({
             setSelectedMemoryId(id);
           }}
           onTapSeal={handleTapSeal}
-          onSelectWish={handleDiscoverWish}
           onPullGiftRibbon={handlePullGiftRibbon}
           onSelectRose={handleSelectRose}
           onCanvasReady={() => setAssetsReady(true)}
@@ -668,11 +627,7 @@ export function UniverseExperience({
         >
           {[
             { id: "love-quiz" as const, label: "Quiz" },
-            { id: "mini-games" as const, label: "Games" },
-            { id: "wishing-garden" as const, label: "Wishes" },
-            { id: "scratch-cards" as const, label: "Cards" },
             { id: "gift-box" as const, label: "Gift" },
-            { id: "open-when" as const, label: "Envelopes" },
             { id: "her-reply" as const, label: "Reply" },
             { id: "bucket-list" as const, label: "Dreams" },
           ].map((item) => {
@@ -817,7 +772,7 @@ export function UniverseExperience({
             key="quiz-entrance"
             webglSupported={capabilities.webglSupported}
             onStartQuiz={() => setStage("love-quiz")}
-            onSkipToGames={() => setStage("mini-games")}
+            onSkipToGift={() => setStage("gift-box")}
           />
         )}
 
@@ -830,58 +785,7 @@ export function UniverseExperience({
             dbConfigured={dbConfigured}
             authorName={customisation?.authorName}
             onAnswersChange={(quizAnswers) => updateSessionDraft({ quizAnswers })}
-            onCompleteToGames={() => setStage("mini-games")}
-          />
-        )}
-
-        {stage === "mini-games" && (
-          <MiniGamesChapter
-            key="mini-games"
-            memories={content.memories}
-            thisOrThatPrompts={phase3Content.thisOrThatPrompts}
-            gamePrefs={sessionDraft.gamePreferences}
-            reducedMotion={capabilities.prefersReducedMotion}
-            onUpdateGamePrefs={(gamePreferences) => {
-              updateSessionDraft({ gamePreferences });
-              void submissionService.syncGames(
-                sessionDraft.sessionId,
-                gamePreferences,
-                dbConfigured
-              );
-            }}
-            onContinueToGarden={() => setStage("wishing-garden")}
-          />
-        )}
-
-        {stage === "wishing-garden" && (
-          <WishingGardenOverlay
-            key="wishing-garden"
-            wishes={phase3Content.wishes27}
-            discoveredIds={sessionDraft.discoveredWishIds}
-            activeWish={activeWish}
-            webglSupported={capabilities.webglSupported}
-            onDiscoverWish={handleDiscoverWish}
-            onRevealAllWishes={handleRevealAllWishes}
-            onSubmitPersonalWish={(text) =>
-              submissionService.submitWish(text, dbConfigured)
-            }
-            onContinueToScratchCards={() => setStage("scratch-cards")}
-          />
-        )}
-
-        {stage === "scratch-cards" && (
-          <ScratchCardsChapter
-            key="scratch-cards"
-            rewards={phase3Content.scratchRewards}
-            scratchedIds={sessionDraft.scratchedRewardIds}
-            onRevealReward={(id) => {
-              if (!sessionDraft.scratchedRewardIds.includes(id)) {
-                updateSessionDraft({
-                  scratchedRewardIds: [...sessionDraft.scratchedRewardIds, id],
-                });
-              }
-            }}
-            onContinueToGiftBox={() => setStage("gift-box")}
+            onCompleteToGift={() => setStage("gift-box")}
           />
         )}
 
@@ -894,22 +798,6 @@ export function UniverseExperience({
             webglSupported={capabilities.webglSupported}
             onPullRibbon={handlePullGiftRibbon}
             onSelectRose={handleSelectRose}
-            onContinueToOpenWhen={() => setStage("open-when")}
-          />
-        )}
-
-        {stage === "open-when" && (
-          <OpenWhenLettersChapter
-            key="open-when"
-            letters={phase3Content.openWhenLetters}
-            openedIds={sessionDraft.openedEnvelopeIds}
-            onOpenLetter={(id) => {
-              if (!sessionDraft.openedEnvelopeIds.includes(id)) {
-                updateSessionDraft({
-                  openedEnvelopeIds: [...sessionDraft.openedEnvelopeIds, id],
-                });
-              }
-            }}
             onContinueToReply={() => setStage("her-reply")}
           />
         )}

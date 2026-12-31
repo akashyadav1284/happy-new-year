@@ -11,7 +11,7 @@ import {
   Edit3,
   ShieldCheck,
   Sparkles,
-  Gamepad2,
+  Gift,
 } from "lucide-react";
 import type {
   QuizAnswerRecord,
@@ -32,7 +32,7 @@ export interface LoveQuizProps {
   dbConfigured?: boolean;
   authorName?: string;
   onAnswersChange: (next: QuizAnswerRecord[]) => void;
-  onCompleteToGames: () => void;
+  onCompleteToGift: () => void;
 }
 
 function formatAnswerDisplay(
@@ -93,7 +93,7 @@ export function LoveQuiz({
   dbConfigured = false,
   authorName = "Akash",
   onAnswersChange,
-  onCompleteToGames,
+  onCompleteToGift,
 }: LoveQuizProps) {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [isReviewing, setIsReviewing] = useState(false);
@@ -710,11 +710,11 @@ export function LoveQuiz({
 
                 <MagneticButton
                   type="button"
-                  onClick={onCompleteToGames}
+                  onClick={onCompleteToGift}
                   className="liquid-glass-light inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs sm:text-sm font-sans font-semibold text-[#D6336C] shadow-lg hover:scale-[1.02] cursor-pointer"
                 >
-                  <Gamepad2 className="w-4 h-4" />
-                  <span>Play Mini-Games ♡</span>
+                  <Gift className="w-4 h-4" />
+                  <span>Open Your Gift ♡</span>
                 </MagneticButton>
               </div>
             </motion.div>
@@ -725,10 +725,10 @@ export function LoveQuiz({
       {/* Bottom Quick Skip Chapter */}
       <button
         type="button"
-        onClick={onCompleteToGames}
+        onClick={onCompleteToGift}
         className="text-xs font-sans text-[#261327]/65 hover:text-[#D6336C] transition-colors cursor-pointer"
       >
-        Continue to Just a Little More Fun →
+        Continue to Your Virtual Gift →
       </button>
     </motion.section>
   );

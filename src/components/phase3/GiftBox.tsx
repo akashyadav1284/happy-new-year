@@ -2,7 +2,7 @@
 
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Gift, Heart, Mail, ArrowRight, Sparkles } from "lucide-react";
+import { Gift, Heart, PenTool, ArrowRight, Sparkles } from "lucide-react";
 import type { GiftBoxContent, RoseReason } from "@/types/phase3";
 import { MagneticButton } from "@/components/RomanticMicroInteractions";
 
@@ -13,7 +13,7 @@ export interface GiftBoxOverlayProps {
   webglSupported: boolean;
   onPullRibbon: () => void;
   onSelectRose: (rose: RoseReason) => void;
-  onContinueToOpenWhen: () => void;
+  onContinueToReply: () => void;
 }
 
 export function GiftBoxOverlay({
@@ -23,7 +23,7 @@ export function GiftBoxOverlay({
   webglSupported,
   onPullRibbon,
   onSelectRose,
-  onContinueToOpenWhen,
+  onContinueToReply,
 }: GiftBoxOverlayProps) {
   return (
     <motion.section
@@ -139,11 +139,11 @@ export function GiftBoxOverlay({
 
             <MagneticButton
               type="button"
-              onClick={onContinueToOpenWhen}
+              onClick={onContinueToReply}
               className="liquid-glass-light inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-sans font-semibold text-[#D6336C] shadow-lg hover:scale-[1.03] cursor-pointer"
             >
-              <Mail className="w-4 h-4" />
-              <span>Open When Letters ♡</span>
+              <PenTool className="w-4 h-4" />
+              <span>Write From Your Heart ♡</span>
               <ArrowRight className="w-4 h-4" />
             </MagneticButton>
           </>
