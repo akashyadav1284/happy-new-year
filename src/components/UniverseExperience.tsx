@@ -128,11 +128,9 @@ export function UniverseExperience({
   );
 
   const [pointer, setPointer] = useState<PointerOffset>({ x: 0, y: 0 });
-  const {
-    tilt,
-    needsPermission: needsTiltPermission,
-    requestTiltPermission,
-  } = useDeviceTilt(capabilitiesReady && !capabilities.prefersReducedMotion);
+  const { tilt } = useDeviceTilt(
+    capabilitiesReady && !capabilities.prefersReducedMotion
+  );
   const celebrationStartedRef = useRef(false);
 
   const effectivePointer: PointerOffset = useMemo(
@@ -511,26 +509,6 @@ export function UniverseExperience({
         webglSupported={capabilities.webglSupported}
       />
 
-      {/* Optional Motion Permission Button (iOS Safari only, never auto-prompted) */}
-      {needsTiltPermission && stage !== "loading" && (
-        <button
-          type="button"
-          onClick={() => void requestTiltPermission()}
-          className={`fixed bottom-4 left-4 z-40 min-h-[44px] rounded-full px-3.5 py-2 text-[11px] font-sans font-medium cursor-pointer ${
-            isBrightWorld
-              ? "liquid-glass-light text-[#D6336C]"
-              : "liquid-glass-pill text-[#FFE4EF]"
-          }`}
-          style={{
-            marginBottom: "env(safe-area-inset-bottom)",
-            marginLeft: "env(safe-area-inset-left)",
-          }}
-        >
-          Enable Phone Tilt Glow ✨
-        </button>
-      )}
-
-      {/* Romantic micro-interactions (tap hearts, cursor sparkles, shooting stars) */}
       <RomanticMicroInteractions
         enabled={isPhase2Stage || isPhase3Stage}
         reducedMotion={capabilities.prefersReducedMotion}
