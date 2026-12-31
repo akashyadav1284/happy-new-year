@@ -40,6 +40,7 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/og-cover.jpg",
+        secureUrl: "/og-cover.jpg",
         width: 1200,
         height: 630,
         type: "image/jpeg",
@@ -56,7 +57,6 @@ export const metadata: Metadata = {
   robots: {
     index: false,
     follow: false,
-    nocache: true,
     googleBot: {
       index: false,
       follow: false,
