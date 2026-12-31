@@ -130,7 +130,6 @@ export interface UniverseCanvasProps {
   giftOpenProgress: number;
   giftBiggestSurprise: boolean;
   finaleStep: GrandFinaleStep;
-  finaleMemoryIndex: number;
   finaleHoldProgress: number;
   midnightUnlocked: boolean;
   pointer: PointerOffset;
@@ -160,7 +159,6 @@ export function UniverseCanvas({
   giftOpenProgress,
   giftBiggestSurprise,
   finaleStep,
-  finaleMemoryIndex,
   finaleHoldProgress,
   midnightUnlocked,
   pointer,
@@ -457,8 +455,6 @@ export function UniverseCanvas({
             <Suspense fallback={null}>
               <LazyGrandFinale3D
                 step={finaleStep}
-                memories={content.memories}
-                memoryIndex={finaleMemoryIndex}
                 holdProgress={finaleHoldProgress}
                 pointer={pointer}
                 tier={capabilities.tier}

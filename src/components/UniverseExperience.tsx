@@ -115,7 +115,6 @@ export function UniverseExperience({
 
   // Phase 5 Grand Finale state
   const [finaleStep, setFinaleStep] = useState<GrandFinaleStep>("seq1-universe");
-  const [finaleMemoryIndex, setFinaleMemoryIndex] = useState(0);
   const [finaleHoldProgress, setFinaleHoldProgress] = useState(0);
   const [midnightUnlocked, setMidnightUnlocked] = useState<boolean>(
     Boolean(
@@ -480,7 +479,6 @@ export function UniverseExperience({
           giftOpenProgress={giftOpenProgress}
           giftBiggestSurprise={giftBiggestSurprise}
           finaleStep={finaleStep}
-          finaleMemoryIndex={finaleMemoryIndex}
           finaleHoldProgress={finaleHoldProgress}
           midnightUnlocked={midnightUnlocked}
           pointer={effectivePointer}
@@ -800,7 +798,6 @@ export function UniverseExperience({
             finalCelebrationMessage={customisation?.finalCelebrationMessage}
             onTakeToForever={() => {
               setFinaleStep("seq1-universe");
-              setFinaleMemoryIndex(0);
               setFinaleHoldProgress(0);
               setStage("our-forever");
             }}
@@ -812,9 +809,6 @@ export function UniverseExperience({
             key="our-forever"
             step={finaleStep}
             onStepChange={setFinaleStep}
-            memories={content.memories}
-            memoryIndex={finaleMemoryIndex}
-            onMemoryIndexChange={setFinaleMemoryIndex}
             holdProgress={finaleHoldProgress}
             onHoldProgressChange={setFinaleHoldProgress}
             girlfriendName={

@@ -1,15 +1,13 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { Fireworks3D } from "@/components/Fireworks";
-import type { MemoryPhoto } from "@/types/content";
 import type { PerformanceTier, PointerOffset } from "@/types/universe";
 
 export type GrandFinaleStep =
   | "seq1-universe"
-  | "seq2-memories"
   | "seq3-heart"
   | "seq4-touch"
   | "seq5-fireworks"
@@ -30,7 +28,7 @@ const STAR_VERT = /* glsl */ `
     vAlpha = aAlpha;
     vColor = aColor;
     vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = aSize * uPixelRatio * (140.0 / max(1.8, -mvPos.z));
+    gl_PointSize = aSize * uPixelRatio * (82.0 / max(1.8, -mvPos.z));
     gl_Position = projectionMatrix * mvPos;
   }
 `;
@@ -42,98 +40,10 @@ const STAR_FRAG = /* glsl */ `
   void main() {
     float d = length(gl_PointCoord - vec2(0.5));
     if (d > 0.5) discard;
-    float glow = smoothstep(0.5, 0.04, d);
+    float glow = smoothstep(0.5, 0.1, d);
     gl_FragColor = vec4(vColor, glow * vAlpha);
   }
 `;
-
-/**
- * Generates vertical floating memory plane using local TextureLoader + clean fallback.
- */
-function FinaleMemoryCard3D({
-  memory,
-  index,
-  total,
-  activeIndex,
-}: {
-  memory: MemoryPhoto;
-  index: number;
-  total: number;
-  activeIndex: number;
-}) {
-  const groupRef = useRef<THREE.Group>(null);
-  const [tex, setTex] = useState<THREE.Texture | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    let loadedTex: THREE.Texture | null = null;
-    const loader = new THREE.TextureLoader();
-    loader.setWithCredentials(true);
-
-    loader.load(
-      memory.src,
-      (t) => {
-        if (cancelled) {
-          t.dispose();
-          return;
-        }
-        t.colorSpace = THREE.SRGBColorSpace;
-        t.needsUpdate = true;
-        loadedTex = t;
-        setTex(t);
-      },
-      undefined,
-      () => {
-        // Fallback solid blush surface when asset fails or missing
-      }
-    );
-
-    return () => {
-      cancelled = true;
-      if (loadedTex) loadedTex.dispose();
-    };
-  }, [memory.src]);
-
-  useFrame((state, delta) => {
-    const g = groupRef.current;
-    if (!g) return;
-    const rel = index - activeIndex;
-    const targetY = -rel * 2.15 + Math.sin(state.clock.elapsedTime * 1.1 + index) * 0.08;
-    const targetZ = Math.abs(rel) * -1.4 + 0.6;
-    const targetX = (index % 2 === 0 ? -0.25 : 0.25) * (Math.abs(rel) > 0 ? 1 : 0.35);
-
-    g.position.x = THREE.MathUtils.lerp(g.position.x, targetX, Math.min(1, delta * 3.5));
-    g.position.y = THREE.MathUtils.lerp(g.position.y, targetY, Math.min(1, delta * 3.5));
-    g.position.z = THREE.MathUtils.lerp(g.position.z, targetZ, Math.min(1, delta * 3.5));
-    g.rotation.y = THREE.MathUtils.lerp(
-      g.rotation.y,
-      (index % 2 === 0 ? 0.14 : -0.14) + Math.sin(state.clock.elapsedTime * 0.7 + index) * 0.05,
-      Math.min(1, delta * 3)
-    );
-  });
-
-  const aspect = Math.max(0.42, Math.min(1.75, memory.aspectRatio || 1));
-  const w = aspect >= 1 ? 1.55 : 1.55 * aspect;
-  const h = aspect >= 1 ? 1.55 / aspect : 1.55;
-
-  return (
-    <group ref={groupRef} position={[0, -(index - total / 2) * 2.1, -index * 0.9]}>
-      {/* Ivory Polaroid backing */}
-      <mesh position={[0, -0.08, -0.02]}>
-        <planeGeometry args={[w + 0.2, h + 0.38]} />
-        <meshBasicMaterial color="#FFF8FB" transparent opacity={0.94} />
-      </mesh>
-      <mesh position={[0, 0.02, 0]}>
-        <planeGeometry args={[w, h]} />
-        {tex ? (
-          <meshBasicMaterial key={tex.uuid} map={tex} />
-        ) : (
-          <meshBasicMaterial key="loading" color="#FFB7D5" />
-        )}
-      </mesh>
-    </group>
-  );
-}
 
 /**
  * Giant Beating Particle Heart + Golden Particle Infinity Symbol (∞)
@@ -184,8 +94,8 @@ function ParticleHeartAndInfinity3D({
       const radial = 0.72 + ((i * 37) % 100) / 340;
       const zSpread = (((i * 73) % 100) / 100 - 0.5) * 0.48;
 
-      const x = (hx / 13.5) * radial;
-      const y = (hy / 13.5) * radial + 0.28;
+      const x = (hx / 15.0) * radial;
+      const y = (hy / 15.0) * radial + 0.68;
       base[i * 3] = x;
       base[i * 3 + 1] = y;
       base[i * 3 + 2] = zSpread;
@@ -204,8 +114,8 @@ function ParticleHeartAndInfinity3D({
       colors[i * 3] = c.r;
       colors[i * 3 + 1] = c.g;
       colors[i * 3 + 2] = c.b;
-      sizes[i] = 1.6 + ((i * 17) % 10) * 0.22;
-      alphas[i] = 0.85;
+      sizes[i] = 0.85 + ((i * 17) % 10) * 0.12;
+      alphas[i] = 0.48;
     }
 
     const geo = new THREE.BufferGeometry();
@@ -239,8 +149,8 @@ function ParticleHeartAndInfinity3D({
     for (let i = 0; i < infCount; i++) {
       const t = (i / infCount) * Math.PI * 2;
       const denom = 1 + Math.sin(t) * Math.sin(t);
-      const x = (1.15 * Math.cos(t)) / denom;
-      const y = (1.15 * Math.sin(t) * Math.cos(t)) / denom - 1.35;
+      const x = (1.05 * Math.cos(t)) / denom;
+      const y = (1.05 * Math.sin(t) * Math.cos(t)) / denom - 1.25;
       pos[i * 3] = x;
       pos[i * 3 + 1] = y;
       pos[i * 3 + 2] = Math.sin(t * 2) * 0.12;
@@ -249,8 +159,8 @@ function ParticleHeartAndInfinity3D({
       colors[i * 3] = c.r;
       colors[i * 3 + 1] = c.g;
       colors[i * 3 + 2] = c.b;
-      sizes[i] = 1.9 + (i % 4) * 0.35;
-      alphas[i] = 0.92;
+      sizes[i] = 1.05 + (i % 4) * 0.2;
+      alphas[i] = 0.56;
     }
 
     const geo = new THREE.BufferGeometry();
@@ -308,7 +218,7 @@ function ParticleHeartAndInfinity3D({
     const alphaAttr = heartBuffers.geo.getAttribute("aAlpha") as THREE.BufferAttribute;
     const alphaArr = alphaAttr.array as Float32Array;
     for (let i = 0; i < heartCount; i++) {
-      alphaArr[i] = Math.max(0, 0.9 - explodeProgress * 0.9);
+      alphaArr[i] = Math.max(0, 0.5 - explodeProgress * 0.5);
     }
     alphaAttr.needsUpdate = true;
 
@@ -340,8 +250,6 @@ function ParticleHeartAndInfinity3D({
 
 export interface GrandFinale3DProps {
   step: GrandFinaleStep;
-  memories: MemoryPhoto[];
-  memoryIndex: number;
   holdProgress: number;
   pointer: PointerOffset;
   tier: PerformanceTier;
@@ -351,8 +259,6 @@ export interface GrandFinale3DProps {
 
 export function GrandFinale3D({
   step,
-  memories,
-  memoryIndex,
   holdProgress,
   pointer,
   tier,
@@ -424,7 +330,7 @@ export function GrandFinale3D({
     const cam = state.camera;
     const targetX = reducedMotion ? 0 : pointer.x * 0.45;
     const targetY = reducedMotion ? 0 : pointer.y * 0.35;
-    const targetZ = step === "seq2-memories" ? 4.6 : 5.4;
+    const targetZ = 5.4;
 
     cam.position.x = THREE.MathUtils.lerp(cam.position.x, targetX, Math.min(1, delta * 2.5));
     cam.position.y = THREE.MathUtils.lerp(cam.position.y, targetY, Math.min(1, delta * 2.5));
@@ -457,20 +363,6 @@ export function GrandFinale3D({
         geometry={starData.geo}
         material={starData.mat}
       />
-
-      {step === "seq2-memories" && (
-        <group>
-          {memories.slice(0, 6).map((mem, idx) => (
-            <FinaleMemoryCard3D
-              key={mem.id}
-              memory={mem}
-              index={idx}
-              total={Math.min(6, memories.length)}
-              activeIndex={memoryIndex}
-            />
-          ))}
-        </group>
-      )}
 
       {(step === "seq3-heart" || step === "seq4-touch") && (
         <ParticleHeartAndInfinity3D

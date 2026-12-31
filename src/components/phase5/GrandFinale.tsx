@@ -18,21 +18,11 @@ import { GlassHeartFallback } from "@/components/GlassHeart";
 import { computeCountdown } from "@/components/Countdown";
 import { LoveCertificateGenerator } from "@/components/phase5/LoveCertificateGenerator";
 import type { GrandFinaleStep } from "@/components/phase5/GrandFinale3D";
-import type { MemoryPhoto } from "@/types/content";
 import type { CountdownBreakdown } from "@/types/universe";
 import { UNIVERSE_CONFIG } from "@/config/universe.config";
 
-const MEMORY_LINES = [
-  "Every smile.",
-  "Every conversation.",
-  "Every little fight.",
-  "Every beautiful memory.",
-  "All of it means more because it's with you.",
-];
-
 const STEP_ORDER: GrandFinaleStep[] = [
   "seq1-universe",
-  "seq2-memories",
   "seq3-heart",
   "seq4-touch",
   "seq5-fireworks",
@@ -45,9 +35,6 @@ const STEP_ORDER: GrandFinaleStep[] = [
 export interface GrandFinaleOverlayProps {
   step: GrandFinaleStep;
   onStepChange: (next: GrandFinaleStep) => void;
-  memories: MemoryPhoto[];
-  memoryIndex: number;
-  onMemoryIndexChange: (next: number) => void;
   holdProgress: number;
   onHoldProgressChange: (next: number) => void;
   girlfriendName: string;
@@ -70,9 +57,6 @@ export interface GrandFinaleOverlayProps {
 export function GrandFinaleOverlay({
   step,
   onStepChange,
-  memories,
-  memoryIndex,
-  onMemoryIndexChange,
   holdProgress,
   onHoldProgressChange,
   girlfriendName,
@@ -91,8 +75,6 @@ export function GrandFinaleOverlay({
   onReplayStory,
   onViewMemories,
 }: GrandFinaleOverlayProps) {
-  const [seq2LineIdx, setSeq2LineIdx] = useState(0);
-  const [seq2BurstKey, setSeq2BurstKey] = useState(0);
   const [isHolding, setIsHolding] = useState(false);
   const [autoCompletingHold, setAutoCompletingHold] = useState(false);
   const [goldenFlash, setGoldenFlash] = useState(false);
@@ -190,16 +172,6 @@ export function GrandFinaleOverlay({
     return () => window.clearInterval(id);
   }, [clockBase, fetchServerMidnight, midnightUnlocked]);
 
-  // Sequence 2 line progression
-  useEffect(() => {
-    if (step !== "seq2-memories") return;
-    const id = window.setInterval(() => {
-      setSeq2LineIdx((prev) => (prev + 1) % MEMORY_LINES.length);
-      onMemoryIndexChange((memoryIndex + 1) % Math.max(1, Math.min(6, memories.length)));
-    }, 3400);
-    return () => window.clearInterval(id);
-  }, [memories.length, memoryIndex, onMemoryIndexChange, step]);
-
   // Sequence 4 3-second touch & hold heartbeat engine
   useEffect(() => {
     if (step !== "seq4-touch") {
@@ -284,7 +256,6 @@ export function GrandFinaleOverlay({
   };
 
   const currentIdx = STEP_ORDER.indexOf(step);
-  const currentMem = memories[memoryIndex] ?? memories[0];
 
   return (
     <motion.section
@@ -325,7 +296,7 @@ export function GrandFinaleOverlay({
 
       {/* Top Subtle Chapter Progress & Quick Controls */}
       <div className="mobile-portrait-shell flex items-center justify-between gap-2 z-30">
-        <span className="liquid-glass-pill rounded-full px-3 py-1.5 text-[10px] sm:text-xs font-sans uppercase tracking-[0.2em] text-[#E8C5A0]">
+        <span className="rounded-full bg-[#261327]/85 backdrop-blur-xl border border-[#FFB7D5]/45 px-3 py-1.5 text-[10px] sm:text-xs font-sans uppercase tracking-[0.2em] text-[#E8C5A0] shadow-lg">
           Our Forever • {currentIdx + 1}/{STEP_ORDER.length}
         </span>
 
@@ -335,7 +306,7 @@ export function GrandFinaleOverlay({
               type="button"
               onClick={() => onStepChange("seq1-universe")}
               aria-label="Replay Grand Finale"
-              className="liquid-glass-pill min-h-[44px] min-w-[44px] rounded-full px-3 text-xs font-sans text-[#FFE4EF] inline-flex items-center justify-center gap-1 cursor-pointer"
+              className="rounded-full bg-[#261327]/85 backdrop-blur-xl border border-[#FFB7D5]/45 min-h-[44px] min-w-[44px] px-3 text-xs font-sans text-[#FFE4EF] inline-flex items-center justify-center gap-1 cursor-pointer shadow-lg hover:bg-[#D6336C]/80 transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Replay</span>
@@ -346,7 +317,7 @@ export function GrandFinaleOverlay({
               type="button"
               onClick={goNext}
               aria-label="Skip to next finale sequence"
-              className="liquid-glass-pill min-h-[44px] min-w-[44px] rounded-full px-3 text-xs font-sans text-[#FFF8FB] inline-flex items-center justify-center gap-1 cursor-pointer"
+              className="rounded-full bg-[#261327]/85 backdrop-blur-xl border border-[#FFB7D5]/45 min-h-[44px] min-w-[44px] px-3 text-xs font-sans text-[#FFF8FB] inline-flex items-center justify-center gap-1 cursor-pointer shadow-lg hover:bg-[#D6336C]/80 transition-colors"
             >
               <span>Skip</span>
               <SkipForward className="w-3.5 h-3.5" />
@@ -366,102 +337,30 @@ export function GrandFinaleOverlay({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.8 }}
-              className="w-full space-y-6 py-8"
+              className="w-full space-y-6 rounded-[34px] bg-[#261327]/78 backdrop-blur-xl border border-[#FFB7D5]/35 px-6 py-9 shadow-2xl"
             >
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#FFF8FB]/12 border border-[#FFB7D5]/30 px-4 py-1.5 text-[11px] uppercase tracking-[0.24em] text-[#E8C5A0]">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#FFF8FB]/12 border border-[#FFB7D5]/35 px-4 py-1.5 text-[11px] uppercase tracking-[0.24em] text-[#E8C5A0]">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>The Silent Universe</span>
+                <span>{authorName} ❤️ {girlfriendName} • Our Universe</span>
               </div>
 
               <h2 className="font-serif italic text-3xl sm:text-4xl text-[#FFF8FB] text-glow-rose leading-snug">
                 Before this little journey ends...
               </h2>
-              <p className="font-serif text-xl sm:text-2xl text-[#FFE4EF]/90 leading-relaxed">
+              <p className="font-serif text-xl sm:text-2xl text-[#FFE4EF] leading-relaxed">
                 There is something I want you to know.
               </p>
 
-              <div className="pt-4">
+              <div className="pt-2">
                 <button
                   type="button"
                   onClick={goNext}
-                  className="liquid-glass-pill min-h-[44px] inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-sm font-sans font-semibold text-[#FFF8FB] hover:scale-[1.03] active:scale-95 transition-all cursor-pointer"
+                  className="min-h-[46px] inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#FF699E] to-[#D6336C] text-white px-7 py-3.5 text-sm font-sans font-semibold shadow-xl hover:scale-[1.03] active:scale-95 transition-all cursor-pointer"
                 >
-                  <span>Look Into Our Memories</span>
-                  <ArrowRight className="w-4 h-4 text-[#FFB7D5]" />
+                  <span>Into Our Beating Heart ♡</span>
+                  <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
-            </motion.div>
-          )}
-
-          {/* SEQUENCE 2 — OUR MEMORIES */}
-          {step === "seq2-memories" && (
-            <motion.div
-              key="seq2"
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              className="w-full flex flex-col items-center gap-5"
-            >
-              <AnimatePresence mode="wait">
-                <motion.p
-                  key={seq2LineIdx}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.55 }}
-                  className="font-serif italic text-2xl sm:text-3xl text-[#FFF8FB] text-glow-rose min-h-[64px] flex items-center justify-center px-2"
-                >
-                  {MEMORY_LINES[seq2LineIdx]}
-                </motion.p>
-              </AnimatePresence>
-
-              {/* Mobile-friendly Polaroid card (2D fallback + double-tap heart burst) */}
-              {currentMem && (
-                <div
-                  onDoubleClick={() => setSeq2BurstKey((k) => k + 1)}
-                  onClick={() => {
-                    onMemoryIndexChange((memoryIndex + 1) % Math.max(1, Math.min(6, memories.length)));
-                    setSeq2LineIdx((prev) => (prev + 1) % MEMORY_LINES.length);
-                  }}
-                  className={`relative w-full max-w-[260px] rounded-2xl bg-[#FFF8FB] p-3 pb-5 shadow-2xl border border-[#FFB7D5]/60 cursor-pointer ${
-                    webglSupported ? "bg-[#FFF8FB]/92 backdrop-blur-md" : ""
-                  }`}
-                >
-                  {seq2BurstKey > 0 && (
-                    <motion.div
-                      key={seq2BurstKey}
-                      initial={{ opacity: 1, scale: 0.6 }}
-                      animate={{ opacity: 0, scale: 1.7 }}
-                      className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
-                    >
-                      <Heart className="w-14 h-14 text-[#FF699E] fill-[#FF699E]" />
-                    </motion.div>
-                  )}
-                  <div className="w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#FFE4EF] flex items-center justify-center">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={currentMem.src}
-                      alt={currentMem.title}
-                      className="w-full h-full object-contain"
-                    />
-                  </div>
-                  <p className="mt-2.5 font-script text-2xl text-[#D6336C]">
-                    {currentMem.title}
-                  </p>
-                  <p className="text-[11px] font-sans text-[#261327]/65">
-                    Tap photo to cycle • Double-tap for hearts
-                  </p>
-                </div>
-              )}
-
-              <button
-                type="button"
-                onClick={goNext}
-                className="liquid-glass-pill min-h-[44px] inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-sans font-semibold text-[#FFF8FB] cursor-pointer"
-              >
-                <span>See What They Form</span>
-                <ArrowRight className="w-4 h-4 text-[#FFB7D5]" />
-              </button>
             </motion.div>
           )}
 
@@ -476,12 +375,12 @@ export function GrandFinaleOverlay({
             >
               {!webglSupported && <GlassHeartFallback size={160} />}
 
-              <div className="mt-28 sm:mt-32 liquid-glass rounded-3xl px-6 py-5 w-full">
-                <p className="font-script text-3xl sm:text-4xl text-[#FFB7D5]">
+              <div className="mt-32 sm:mt-36 rounded-[30px] bg-[#261327]/88 backdrop-blur-2xl border border-[#FFB7D5]/45 px-6 py-5 w-full shadow-[0_24px_70px_rgba(0,0,0,0.65)]">
+                <p className="font-script text-3xl sm:text-4xl text-[#FFB7D5] drop-shadow">
                   {authorName} ♡ {girlfriendName}
                 </p>
                 <p className="mt-1 font-serif text-xl text-[#E8C5A0]">∞</p>
-                <p className="mt-2 text-xs sm:text-sm font-sans text-[#FFE4EF]/85">
+                <p className="mt-2 text-xs sm:text-sm font-sans text-[#FFF8FB]">
                   Every memory swirls together into one beating universe.
                 </p>
               </div>
@@ -489,9 +388,9 @@ export function GrandFinaleOverlay({
               <button
                 type="button"
                 onClick={goNext}
-                className="liquid-glass-pill min-h-[44px] inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-sans font-semibold text-[#FFF8FB] cursor-pointer"
+                className="min-h-[46px] inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF699E] to-[#D6336C] text-white px-7 py-3.5 text-sm font-sans font-semibold shadow-[0_14px_40px_rgba(214,51,108,0.5)] hover:scale-[1.03] active:scale-95 transition-all cursor-pointer"
               >
-                <Heart className="w-4 h-4 text-[#FF699E] fill-[#FF699E]" />
+                <Heart className="w-4 h-4 text-white fill-white" />
                 <span>Come Closer</span>
               </button>
             </motion.div>
@@ -593,7 +492,7 @@ export function GrandFinaleOverlay({
               exit={{ opacity: 0 }}
               className="w-full space-y-5"
             >
-              <div className="liquid-glass rounded-[34px] p-7 sm:p-9 shadow-2xl space-y-4">
+              <div className="rounded-[34px] bg-[#261327]/88 backdrop-blur-2xl border border-[#FFB7D5]/45 p-7 sm:p-9 shadow-[0_24px_70px_rgba(0,0,0,0.65)] space-y-4">
                 <p className="text-xs font-sans uppercase tracking-[0.24em] text-[#E8C5A0] font-semibold">
                   {authorName} ❤️ {girlfriendName} — Forever &amp; Always
                 </p>
@@ -665,7 +564,7 @@ export function GrandFinaleOverlay({
               exit={{ opacity: 0 }}
               className="w-full space-y-5"
             >
-              <div className="liquid-glass rounded-[32px] p-6 sm:p-8 shadow-2xl space-y-4">
+              <div className="rounded-[32px] bg-[#261327]/88 backdrop-blur-2xl border border-[#FFB7D5]/45 p-6 sm:p-8 shadow-[0_24px_70px_rgba(0,0,0,0.65)] space-y-4">
                 <div className="inline-flex items-center gap-2 rounded-full bg-[#FFF8FB]/15 border border-[#E8C5A0]/40 px-4 py-1 text-[11px] uppercase tracking-[0.22em] text-[#E8C5A0] font-semibold">
                   <Clock className="w-3.5 h-3.5" />
                   <span>1 January 2027 • 12:00 AM IST</span>
@@ -766,7 +665,7 @@ export function GrandFinaleOverlay({
               <button
                 type="button"
                 onClick={goNext}
-                className="liquid-glass-pill min-h-[44px] inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-sans font-semibold text-[#FFF8FB] cursor-pointer"
+                className="min-h-[46px] inline-flex items-center gap-2 rounded-full bg-[#261327]/88 border border-[#FFB7D5]/55 px-7 py-3 text-sm font-sans font-semibold text-[#FFF8FB] cursor-pointer shadow-lg hover:bg-[#D6336C]/85 transition-colors"
               >
                 <span>To Our Forever</span>
                 <ArrowRight className="w-4 h-4 text-[#FFB7D5]" />
@@ -785,7 +684,7 @@ export function GrandFinaleOverlay({
             >
               {!webglSupported && <GlassHeartFallback size={120} />}
 
-              <div className="liquid-glass rounded-[34px] p-7 sm:p-9 space-y-4 shadow-2xl">
+              <div className="rounded-[34px] bg-[#261327]/88 backdrop-blur-2xl border border-[#FFB7D5]/45 p-7 sm:p-9 space-y-4 shadow-[0_24px_70px_rgba(0,0,0,0.65)]">
                 <p className="text-[11px] font-sans uppercase tracking-[0.22em] text-[#E8C5A0] font-semibold">
                   {authorName} ❤️ {girlfriendName} — Forever &amp; Always
                 </p>
@@ -810,7 +709,7 @@ export function GrandFinaleOverlay({
                 <button
                   type="button"
                   onClick={onReplayStory}
-                  className="liquid-glass-pill min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-sans font-semibold text-[#FFF8FB] cursor-pointer"
+                  className="min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full bg-[#261327]/88 border border-[#FFB7D5]/55 px-6 py-3 text-sm font-sans font-semibold text-[#FFF8FB] cursor-pointer shadow-lg hover:bg-[#D6336C]/85 transition-colors"
                 >
                   <RotateCcw className="w-4 h-4 text-[#FFB7D5]" />
                   <span>Replay Our Story</span>
@@ -818,9 +717,9 @@ export function GrandFinaleOverlay({
                 <button
                   type="button"
                   onClick={onViewMemories}
-                  className="liquid-glass-pill min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-sans font-semibold text-[#FFF8FB] cursor-pointer"
+                  className="min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#FF699E] to-[#D6336C] text-white px-6 py-3 text-sm font-sans font-semibold shadow-xl cursor-pointer"
                 >
-                  <BookOpen className="w-4 h-4 text-[#E8C5A0]" />
+                  <BookOpen className="w-4 h-4 text-[#FFE4EF]" />
                   <span>View Our Memories</span>
                 </button>
               </div>
