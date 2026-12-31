@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE4EF"/>
+      <stop offset="52%" stop-color="#FFB7D5"/>
+      <stop offset="100%" stop-color="#D6336C"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="50%" cy="38%" r="45%">
+      <stop offset="0%" stop-color="#FFF8FB" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#FFF8FB" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg1)"/>
+  <circle cx="300" cy="300" r="240" fill="url(#glow1)"/>
+  <circle cx="150" cy="180" r="3" fill="#FFF8FB" opacity="0.8"/>
+  <circle cx="465" cy="145" r="4" fill="#E8C5A0" opacity="0.9"/>
+  <circle cx="490" cy="440" r="2.5" fill="#FFF8FB" opacity="0.75"/>
+  <path d="M300 470 C300 470 190 398 190 322 C190 278 225 250 262 250 C282 250 294 260 300 276 C306 260 318 250 338 250 C375 250 410 278 410 322 C410 398 300 470 300 470 Z" fill="#FFF8FB" fill-opacity="0.72" stroke="#E8C5A0" stroke-width="3"/>
+  <text x="300" y="610" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="28" fill="#261327" opacity="0.82">Memory 01</text>
+  <text x="300" y="650" text-anchor="middle" font-family="sans-serif" letter-spacing="4" font-size="14" fill="#FFF8FB" opacity="0.88">YOUR PHOTO HERE</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg6" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF8FB"/>
+      <stop offset="45%" stop-color="#FFE4EF"/>
+      <stop offset="100%" stop-color="#FFB7D5"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg6)"/>
+  <circle cx="300" cy="360" r="175" fill="#FF699E" fill-opacity="0.16" stroke="#E8C5A0" stroke-width="2.5"/>
+  <text x="300" y="352" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="38" fill="#D6336C">2027</text>
+  <text x="300" y="396" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#261327">Stepping Into Forever</text>
+  <text x="300" y="440" text-anchor="middle" font-family="sans-serif" letter-spacing="4" font-size="12" fill="#261327" opacity="0.65">MEMORY PLACEHOLDER 06</text>
+</svg>

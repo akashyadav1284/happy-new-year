@@ -1,0 +1,248 @@
+@import "tailwindcss";
+
+:root {
+  --pearl-white: #fff8fb;
+  --blush-pink: #ffe4ef;
+  --cotton-pink: #ffb7d5;
+  --romantic-rose: #ff699e;
+  --deep-rose: #d6336c;
+  --midnight-plum: #261327;
+  --champagne-gold: #e8c5a0;
+}
+
+@theme inline {
+  --color-pearl: var(--pearl-white);
+  --color-blush: var(--blush-pink);
+  --color-cotton: var(--cotton-pink);
+  --color-rose: var(--romantic-rose);
+  --color-deep-rose: var(--deep-rose);
+  --color-plum: var(--midnight-plum);
+  --color-gold: var(--champagne-gold);
+
+  --font-serif: var(--font-playfair), Georgia, serif;
+  --font-script: var(--font-great-vibes), cursive;
+  --font-sans: var(--font-manrope), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100svh;
+    min-height: 100dvh;
+    background-color: #261327;
+    color: #fff8fb;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+}
+
+/* Apple-inspired liquid glass surfaces */
+.liquid-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 248, 251, 0.16) 0%,
+    rgba(255, 183, 213, 0.08) 55%,
+    rgba(255, 105, 158, 0.06) 100%
+  );
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255, 248, 251, 0.28);
+  box-shadow:
+    0 20px 50px rgba(38, 19, 39, 0.42),
+    inset 0 1px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -1px 2px rgba(255, 105, 158, 0.18);
+}
+
+.liquid-glass-light {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 248, 251, 0.62) 0%,
+    rgba(255, 228, 239, 0.42) 60%,
+    rgba(255, 183, 213, 0.34) 100%
+  );
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 24px 60px rgba(214, 51, 108, 0.16),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -1px 2px rgba(255, 105, 158, 0.15);
+}
+
+.liquid-glass-pill {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 248, 251, 0.2) 0%,
+    rgba(255, 183, 213, 0.11) 100%
+  );
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 248, 251, 0.32);
+  box-shadow:
+    0 12px 32px rgba(22, 9, 24, 0.32),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.45);
+}
+
+/* Text luminous shimmer */
+.text-glow-rose {
+  text-shadow:
+    0 0 28px rgba(255, 105, 158, 0.45),
+    0 0 64px rgba(232, 197, 160, 0.25);
+}
+
+.text-glow-gold {
+  text-shadow:
+    0 0 24px rgba(232, 197, 160, 0.55),
+    0 0 56px rgba(255, 183, 213, 0.35);
+}
+
+/* Film grain overlay */
+@keyframes grainShift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-1.5%, 1%);
+  }
+  50% {
+    transform: translate(1%, -1.5%);
+  }
+  75% {
+    transform: translate(-0.8%, -0.8%);
+  }
+}
+
+.film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  animation: grainShift 6s steps(4) infinite;
+}
+
+/* Heart ripple & petal animations for CSS fallback / ambient layers */
+@keyframes rippleExpand {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes petalDrift {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg) scale(0.85);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 48px), 112dvh, 0)
+      rotate(var(--drift-rot, 240deg)) scale(1.05);
+    opacity: 0;
+  }
+}
+
+@keyframes starTwinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes auroraFloat {
+  0%,
+  100% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) scale(1.08);
+  }
+}
+
+@keyframes tapHeartFloat {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(var(--heart-dx, 0px), -42px, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes sparkleFade {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+@keyframes shootingStar {
+  0% {
+    transform: translate3d(-15vw, -6vh, 0) rotate(24deg) scaleX(0.4);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(70vw, 32vh, 0) rotate(24deg) scaleX(1.2);
+    opacity: 0;
+  }
+}
+
+/* Safe area padding helpers for iPhone notch & home indicator */
+.safe-inset-padding {
+  padding-top: max(1rem, env(safe-area-inset-top));
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  padding-left: max(0.875rem, env(safe-area-inset-left));
+  padding-right: max(0.875rem, env(safe-area-inset-right));
+}
+
+/* Portrait-first framing on larger screens while preserving fullscreen mobile */
+.mobile-portrait-shell {
+  width: 100%;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 768px) {
+  .mobile-portrait-shell {
+    max-width: 480px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-grain,
+  .animate-aurora {
+    animation: none !important;
+  }
+}

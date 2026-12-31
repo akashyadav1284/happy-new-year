@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 700" width="700" height="700">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#261327"/>
+      <stop offset="55%" stop-color="#7B2858"/>
+      <stop offset="100%" stop-color="#FF699E"/>
+    </linearGradient>
+  </defs>
+  <rect width="700" height="700" fill="url(#bg3)"/>
+  <circle cx="350" cy="330" r="170" fill="#FFE4EF" fill-opacity="0.14" stroke="#E8C5A0" stroke-opacity="0.55" stroke-width="2"/>
+  <circle cx="350" cy="330" r="120" fill="#FFB7D5" fill-opacity="0.16"/>
+  <circle cx="170" cy="170" r="3" fill="#FFF8FB"/>
+  <circle cx="530" cy="210" r="4" fill="#E8C5A0"/>
+  <circle cx="210" cy="520" r="3" fill="#FFB7D5"/>
+  <text x="350" y="330" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="32" fill="#FFF8FB">Coffee &amp; Laughter</text>
+  <text x="350" y="370" text-anchor="middle" font-family="sans-serif" letter-spacing="4" font-size="13" fill="#E8C5A0">MEMORY PLACEHOLDER 03</text>
+</svg>

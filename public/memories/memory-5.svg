@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+  <defs>
+    <linearGradient id="bg5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#190B1A"/>
+      <stop offset="55%" stop-color="#261327"/>
+      <stop offset="100%" stop-color="#702353"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="600" fill="url(#bg5)"/>
+  <circle cx="140" cy="110" r="3" fill="#FFF8FB"/>
+  <circle cx="290" cy="160" r="2.5" fill="#E8C5A0"/>
+  <circle cx="630" cy="120" r="3.5" fill="#FFF8FB"/>
+  <circle cx="760" cy="210" r="2.5" fill="#FFB7D5"/>
+  <circle cx="510" cy="95" r="2" fill="#FFF8FB"/>
+  <circle cx="450" cy="290" r="145" fill="#FF699E" fill-opacity="0.16" stroke="#E8C5A0" stroke-opacity="0.45" stroke-width="1.5"/>
+  <text x="450" y="292" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="34" fill="#FFF8FB">Starlit Midnight</text>
+  <text x="450" y="334" text-anchor="middle" font-family="sans-serif" letter-spacing="4" font-size="13" fill="#E8C5A0">MEMORY PLACEHOLDER 05</text>
+</svg>

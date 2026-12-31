@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF8FB"/>
+      <stop offset="48%" stop-color="#FFB7D5"/>
+      <stop offset="100%" stop-color="#FF699E"/>
+    </linearGradient>
+    <radialGradient id="sun2" cx="50%" cy="45%" r="36%">
+      <stop offset="0%" stop-color="#E8C5A0" stop-opacity="0.92"/>
+      <stop offset="60%" stop-color="#FFE4EF" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#FFE4EF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg2)"/>
+  <circle cx="400" cy="270" r="210" fill="url(#sun2)"/>
+  <path d="M0 430 Q220 375 420 420 T800 395 L800 600 L0 600 Z" fill="#261327" fill-opacity="0.14"/>
+  <path d="M0 475 Q260 435 500 470 T800 450 L800 600 L0 600 Z" fill="#D6336C" fill-opacity="0.22"/>
+  <text x="400" y="295" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="32" fill="#261327" opacity="0.85">Golden Hour</text>
+  <text x="400" y="335" text-anchor="middle" font-family="sans-serif" letter-spacing="4" font-size="14" fill="#261327" opacity="0.65">REPLACE WITH YOUR PHOTO</text>
+</svg>
