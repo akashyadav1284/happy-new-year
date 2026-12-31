@@ -80,18 +80,18 @@ export function getDefaultCustomisation(): SiteCustomisation {
     girlfriendName: UNIVERSE_CONFIG.partner.girlfriendName,
     authorName: UNIVERSE_CONFIG.partner.authorName,
     siteTitle: UNIVERSE_CONFIG.meta.siteTitle,
-    welcomeGreeting: `${UNIVERSE_CONFIG.unlock.greetingPrefix} ${UNIVERSE_CONFIG.partner.girlfriendName} ♡`,
+    welcomeGreeting: UNIVERSE_CONFIG.unlock.greetingPrefix,
     welcomeSubtitle: UNIVERSE_CONFIG.unlock.subtitle,
     newYearQuote: UNIVERSE_CONFIG.newYear.preMidnightQuote,
-    newYearCelebrationHeading: `${UNIVERSE_CONFIG.newYear.celebrationHeadingPrefix} ${UNIVERSE_CONFIG.partner.girlfriendName}`,
+    newYearCelebrationHeading: UNIVERSE_CONFIG.newYear.celebrationHeadingPrefix,
     newYearCelebrationLines: [...UNIVERSE_CONFIG.newYear.celebrationLines],
     heroTitle: UNIVERSE_CONFIG.hero.heading,
     heroSubtitle: UNIVERSE_CONFIG.hero.subtitle,
     relationshipStartDate: "2026-01-01",
-    finalCelebrationMessage: "There's still one last surprise waiting for you...",
+    finalCelebrationMessage: "There's still one last surprise waiting for you, Baby...",
     finaleFinalMessage: DEFAULT_FINALE_FINAL_MESSAGE,
     midnightSurpriseMessage: localMidnightAllowed
-      ? "At the very first breath of 2027, my quietest prayer is still your happiness, your warmth, and a lifetime of new years side by side. Happy Midnight, My Love ♡"
+      ? "At the very first breath of 2027, my quietest prayer is still your happiness, your warmth, and a lifetime of new years side by side. Happy Midnight, Meri Guddu! ❤️"
       : "",
     midnightSurprisePhotoSrc: localMidnightAllowed
       ? local.memories[0]?.src ?? ""
@@ -206,7 +206,7 @@ export async function loadUniverseForViewer(): Promise<LoadedUniversePayload> {
         settings?.finaleFinalMessage || fallbackCustom.finaleFinalMessage,
       midnightSurpriseMessage: midnightUnlockedNow
         ? settings?.midnightSurpriseMessage ||
-          "At the very first breath of 2027, my quietest prayer is still your happiness, your warmth, and a lifetime of new years side by side. Happy Midnight, My Love ♡"
+          "At the very first breath of 2027, my quietest prayer is still your happiness, your warmth, and a lifetime of new years side by side. Happy Midnight, Meri Guddu! ❤️"
         : "",
       midnightSurprisePhotoSrc: midnightUnlockedNow
         ? settings?.midnightSurprisePhotoPath

@@ -22,10 +22,6 @@ import type {
   PointerOffset,
 } from "@/types/universe";
 import type { UniverseContentBundle } from "@/types/content";
-import type {
-  Phase3ContentBundle,
-  RoseReason,
-} from "@/types/phase3";
 
 // Lazy-load heavy Phase 3 & Phase 5 3D environments so initial bundle stays lean
 const LazyGiftBox3D = lazy(() =>
@@ -120,7 +116,6 @@ export interface UniverseCanvasProps {
   stage: ExperienceStage;
   isPageVisible: boolean;
   content: UniverseContentBundle;
-  phase3Content: Phase3ContentBundle;
   holdProgress: number;
   portalProgress: number;
   newYearPhase: NewYearPhase;
@@ -133,7 +128,7 @@ export interface UniverseCanvasProps {
   envelopeOpenProgress: number;
   giftOpen: boolean;
   giftOpenProgress: number;
-  selectedRoseId: string | null;
+  giftBiggestSurprise: boolean;
   finaleStep: GrandFinaleStep;
   finaleMemoryIndex: number;
   finaleHoldProgress: number;
@@ -143,7 +138,6 @@ export interface UniverseCanvasProps {
   onSelectMemory: (memoryId: string) => void;
   onTapSeal: () => void;
   onPullGiftRibbon: () => void;
-  onSelectRose: (rose: RoseReason) => void;
   onCanvasReady: () => void;
   onWebGLError: () => void;
 }
@@ -152,7 +146,6 @@ export function UniverseCanvas({
   stage,
   isPageVisible,
   content,
-  phase3Content,
   holdProgress,
   portalProgress,
   newYearPhase,
@@ -165,7 +158,7 @@ export function UniverseCanvas({
   envelopeOpenProgress,
   giftOpen,
   giftOpenProgress,
-  selectedRoseId,
+  giftBiggestSurprise,
   finaleStep,
   finaleMemoryIndex,
   finaleHoldProgress,
@@ -175,7 +168,6 @@ export function UniverseCanvas({
   onSelectMemory,
   onTapSeal,
   onPullGiftRibbon,
-  onSelectRose,
   onCanvasReady,
   onWebGLError,
 }: UniverseCanvasProps) {
@@ -452,13 +444,11 @@ export function UniverseCanvas({
               <LazyGiftBox3D
                 isOpen={giftOpen}
                 openProgress={giftOpenProgress}
-                roses={phase3Content.giftBox.roses}
-                selectedRoseId={selectedRoseId}
+                biggestSurpriseActive={giftBiggestSurprise}
                 pointer={pointer}
                 tier={capabilities.tier}
                 reducedMotion={capabilities.prefersReducedMotion}
                 onPullRibbon={onPullGiftRibbon}
-                onSelectRose={onSelectRose}
               />
             </Suspense>
           )}

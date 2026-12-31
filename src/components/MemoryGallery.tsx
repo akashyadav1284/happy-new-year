@@ -643,7 +643,7 @@ export function MemoryGalleryOverlay({
           className="liquid-glass-light inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-sm sm:text-base font-sans font-semibold text-[#D6336C] shadow-[0_14px_38px_rgba(214,51,108,0.22)] hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
         >
           <Mail className="w-4 h-4" />
-          <span>Things My Heart Wants To Say ♡</span>
+          <span>To My Dearest Guddu 💌</span>
         </MagneticButton>
       </div>
 

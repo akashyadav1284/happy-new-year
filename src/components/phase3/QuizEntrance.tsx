@@ -194,10 +194,10 @@ export function QuizEntranceOverlay({
         </div>
 
         <h2 className="mt-4 font-serif text-3xl sm:text-4xl font-medium text-[#261327]">
-          How Well Do You Know Us?
+          Let&apos;s see how well my baby knows me!
         </h2>
         <p className="mt-3 font-serif italic text-base sm:text-xl text-[#D6336C]">
-          No pressure, baby. Every answer is special to me.
+          No pressure, Guddu. Every answer is special to Akash.
         </p>
 
         <div className="mt-7 flex flex-col items-center gap-3">

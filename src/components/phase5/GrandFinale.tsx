@@ -597,14 +597,14 @@ export function GrandFinaleOverlay({
               className="w-full space-y-5"
             >
               <div className="liquid-glass rounded-[34px] p-7 sm:p-9 shadow-2xl space-y-4">
-                <p className="text-xs font-sans uppercase tracking-[0.28em] text-[#E8C5A0] font-semibold">
-                  Celebration • 2027
+                <p className="text-xs font-sans uppercase tracking-[0.24em] text-[#E8C5A0] font-semibold">
+                  {authorName} ❤️ {girlfriendName} — Forever &amp; Always
                 </p>
                 <h2 className="font-serif text-3xl sm:text-5xl font-semibold text-[#FFF8FB] text-glow-gold tracking-tight">
                   HAPPY NEW YEAR 2027
                 </h2>
                 <p className="font-script text-4xl sm:text-5xl text-[#FFB7D5]">
-                  {girlfriendName} ♡
+                  Meri {girlfriendName} ♡
                 </p>
                 <p className="font-serif italic text-base sm:text-lg text-[#FFE4EF]/90 leading-relaxed">
                   {finalCelebrationMessage}
@@ -633,10 +633,18 @@ export function GrandFinaleOverlay({
             >
               <div className="rounded-[32px] bg-[#FFF8FB]/94 backdrop-blur-xl border-2 border-[#E8C5A0]/70 p-6 sm:p-8 text-left text-[#261327] shadow-2xl max-h-[66dvh] overflow-y-auto">
                 <p className="text-[11px] font-sans uppercase tracking-[0.22em] text-[#D6336C] font-semibold mb-3 text-center">
-                  From My Heart To Yours
+                  From {authorName}&apos;s Heart To {girlfriendName}
                 </p>
                 <div className="font-serif text-sm sm:text-base leading-relaxed whitespace-pre-wrap text-[#261327]/90">
                   {finaleFinalMessage}
+                </div>
+                <div className="mt-6 pt-5 border-t border-[#FFB7D5]/55 text-center space-y-1">
+                  <p className="font-script text-3xl sm:text-4xl text-[#D6336C] text-glow-gold">
+                    {authorName.toUpperCase()} ♡ {girlfriendName.toUpperCase()}
+                  </p>
+                  <p className="font-serif italic text-xs sm:text-sm text-[#D6336C]/85">
+                    To infinity and beyond.
+                  </p>
                 </div>
               </div>
 
@@ -781,16 +789,22 @@ export function GrandFinaleOverlay({
               {!webglSupported && <GlassHeartFallback size={120} />}
 
               <div className="liquid-glass rounded-[34px] p-7 sm:p-9 space-y-4 shadow-2xl">
-                <p className="font-script text-3xl sm:text-4xl text-[#FFB7D5]">
-                  {authorName} &amp; {girlfriendName}
+                <p className="text-[11px] font-sans uppercase tracking-[0.22em] text-[#E8C5A0] font-semibold">
+                  {authorName} ❤️ {girlfriendName} — Forever &amp; Always
+                </p>
+                <p className="font-script text-3xl sm:text-4xl text-[#FFB7D5] text-glow-gold">
+                  {authorName.toUpperCase()} ♡ {girlfriendName.toUpperCase()}
                 </p>
                 <p className="font-serif text-2xl text-[#E8C5A0]">∞</p>
-                <div className="font-serif text-xl sm:text-2xl text-[#FFF8FB] leading-relaxed space-y-1">
+                <p className="font-serif italic text-xs text-[#FFE4EF]/80">
+                  To infinity and beyond.
+                </p>
+                <div className="font-serif text-xl sm:text-2xl text-[#FFF8FB] leading-relaxed space-y-1 pt-1">
                   <p>365 new days.</p>
                   <p>Thousands of new memories.</p>
                   <p>One favourite person.</p>
                   <p className="font-script text-4xl text-[#FFB7D5] pt-2">
-                    You.
+                    {girlfriendName}.
                   </p>
                 </div>
               </div>

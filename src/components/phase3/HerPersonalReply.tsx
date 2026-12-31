@@ -180,21 +180,19 @@ export function HerPersonalReplyChapter({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.6 }}
       className="relative z-20 min-h-dvh w-full flex flex-col items-center justify-between px-4 sm:px-6 pt-16 pb-8 safe-inset-padding"
-      aria-label="Now It's Your Turn, My Love"
+      aria-label="Now it's your turn, Guddu"
     >
       {/* Writing Desk Header */}
       <header className="text-center max-w-xl">
         <div className="inline-flex items-center gap-2 rounded-full bg-[#FFF8FB]/80 px-4 py-1 text-[10px] sm:text-xs uppercase tracking-[0.24em] text-[#D6336C] font-semibold">
           <PenTool className="w-3.5 h-3.5 text-[#E8C5A0]" />
-          <span>Writing Desk • For Your Heart</span>
+          <span>Writing Desk • For Guddu&apos;s Heart</span>
         </div>
         <h2 className="mt-2 font-serif text-2xl sm:text-4xl font-medium text-[#261327]">
-          Now It&apos;s Your Turn, My Love
+          Now it&apos;s your turn, Guddu.
         </h2>
         <p className="mt-2 font-serif italic text-sm sm:text-lg text-[#D6336C] leading-relaxed">
-          I&apos;ve shared a little piece of my heart with you.
-          <br />
-          Now I&apos;d love to hear what&apos;s in yours.
+          Tell your Akash what&apos;s in your heart.
         </p>
       </header>
 

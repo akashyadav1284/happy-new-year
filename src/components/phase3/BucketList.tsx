@@ -58,14 +58,14 @@ export function BucketListChapter({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.55 }}
       className="relative z-20 min-h-dvh w-full flex flex-col items-center justify-between px-4 sm:px-6 pt-16 pb-8 safe-inset-padding select-none"
-      aria-label="Our 2027 Bucket List"
+      aria-label="Akash & Guddu's 2027 Dreams"
     >
       <header className="text-center max-w-lg">
         <span className="font-sans text-[10px] sm:text-xs uppercase tracking-[0.26em] text-[#D6336C]/85 font-semibold">
           Shared Dreams • {selection.selectedIds.length} Selected
         </span>
         <h2 className="mt-1 font-serif text-2xl sm:text-4xl font-medium text-[#261327]">
-          Our 2027 Bucket List
+          Akash &amp; Guddu&apos;s 2027 Dreams
         </h2>
         <p className="mt-1 font-sans text-xs sm:text-sm text-[#261327]/70">
           Tap your favourite adventures and add any dreams of your own

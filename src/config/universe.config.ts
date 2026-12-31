@@ -10,38 +10,35 @@
  * with authenticated Row-Level Security in Phase 2.
  */
 
-export const DEFAULT_FINALE_FINAL_MESSAGE = `My Love,
+export const DEFAULT_FINALE_FINAL_MESSAGE = `Happy New Year, Meri Guddu! ❤️
 
-Another year begins, and once again, the person
-I want beside me is you.
+Thank you for being such a beautiful part of my life.
 
-I hope 2027 brings you everything you have been
-working for, everything you have been praying for,
-and every happiness your heart deserves.
+Tum meri favourite notification ho,
+meri favourite smile ho,
+meri favourite person ho,
+aur meri sabse pyari baby ho.
 
-I want to see you achieve your dreams, celebrate
-your victories and smile even on ordinary days.
+I want to annoy you, make you laugh,
+take care of you, hold your hand
+and create countless memories with you.
 
-I want more late-night conversations, more silly
-arguments, more unexpected adventures and countless
-little moments that belong only to us.
+I don't know what the future has planned for us,
+but I know that I want you in mine.
 
-There will be days when things aren't perfect,
-but I hope we always find our way back to each other.
+I love you more than these words,
+more than these animations,
+and definitely more than this little website
+could ever express.
 
-Thank you for being a beautiful part of my life.
-
-If I had to choose again, in another year,
-in another lifetime, I would still choose you.
-
-Happy New Year, my favourite person.
+Happy New Year 2027, Babyyyy! 😘💋
 
 Forever yours,
-Akash ♡`;
+Akash`;
 
 export const UNIVERSE_CONFIG = {
   partner: {
-    girlfriendName: "My Love",
+    girlfriendName: "Guddu",
     authorName: "Akash",
   },
 
@@ -65,10 +62,10 @@ export const UNIVERSE_CONFIG = {
 
   loading: {
     messages: [
-      "Creating our little universe...",
-      "Collecting our beautiful memories...",
-      "Adding a little magic...",
-      "Made with love, just for you.",
+      "Creating our little universe for Guddu...",
+      "Collecting Akash & Guddu's beautiful memories...",
+      "Adding a little magic for my baby...",
+      "Made with love by Akash, just for Guddu. ❤️",
     ],
     /** Minimum showcase duration (ms) when assets load instantaneously */
     minDisplayMs: 2400,
@@ -77,10 +74,10 @@ export const UNIVERSE_CONFIG = {
   },
 
   unlock: {
-    greetingPrefix: "Hey,",
-    subtitle: "I made something special for you.",
-    holdPrompt: "Hold my heart for 3 seconds",
-    accessibleActionLabel: "Or tap gently to unlock",
+    greetingPrefix: "Hey Guddu, my beautiful baby! 💗",
+    subtitle: "I made something special just for you, Baby.",
+    holdPrompt: "Touch my heart, Guddu ❤️",
+    accessibleActionLabel: "Or tap gently to unlock, Baby ♡",
     holdDurationMs: 3000,
   },
 
@@ -88,12 +85,12 @@ export const UNIVERSE_CONFIG = {
     /** Target midnight in IST (UTC+05:30): 1 January 2027, 12:00 AM IST */
     countdownTargetIso: "2027-01-01T00:00:00+05:30",
     timezoneLabel: "IST",
-    preMidnightQuote: "Thank you for being my favourite part of 2026.",
-    celebrationHeadingPrefix: "Happy New Year,",
+    preMidnightQuote: "Thank you for being my favourite part of 2026, Meri Guddu.",
+    celebrationHeadingPrefix: "Happy New Year 2027, Meri Guddu! 😘",
     celebrationLines: [
-      "365 new days.",
-      "365 new reasons to love you.",
-      "And another beautiful chapter of us.",
+      "365 new days of Akash & Guddu.",
+      "365 new reasons to love you, Baby.",
+      "Har saal badalta rahe, bas tumhara aur mera saath kabhi na badle. ❤️",
     ],
     previewButtonLabel: "Preview 2027 Celebration",
     continueButtonLabel: "Step Into 2027 ♡",
@@ -102,13 +99,13 @@ export const UNIVERSE_CONFIG = {
   hero: {
     heading: "Our Universe",
     year: "2027",
-    subtitle: "Out of billions of people,\nI would still choose you.",
+    subtitle: "Out of billions of people,\nAkash would still choose Guddu.",
     ctaLabel: "Explore Our Story ♡",
     romanticQuotes: [
-      "Every universe I imagine begins and ends with you.",
-      "You are the softest glow in every room and every year.",
-      "In all the noise of the world, your hand feels like home.",
-      "Here is to every midnight, every laugh, and every quiet morning ahead.",
+      "Happy New Year, meri pyari Guddu! ❤️",
+      "Guddu, tumhari smile kabhi kam na ho, aur tumhari khushiyan kabhi khatam na ho.",
+      "365 new days of Akash irritating Guddu and Guddu still loving Akash. 😂❤️",
+      "Another year, another chapter, another beautiful journey of Akash & Guddu.",
     ],
   },
 

@@ -1,4 +1,7 @@
-import { UNIVERSE_CONFIG } from "@/config/universe.config";
+import {
+  DEFAULT_FINALE_FINAL_MESSAGE,
+  UNIVERSE_CONFIG,
+} from "@/config/universe.config";
 import { MEMORIES_DATA } from "@/data/memories.data";
 import { LOVE_LETTER_DATA } from "@/data/loveLetter.data";
 import { MUSIC_DATA } from "@/data/music.data";
@@ -64,20 +67,19 @@ export async function ensureDatabaseSeeded(): Promise<void> {
         girlfriendName: UNIVERSE_CONFIG.partner.girlfriendName,
         authorName: UNIVERSE_CONFIG.partner.authorName,
         siteTitle: UNIVERSE_CONFIG.meta.siteTitle,
-        welcomeGreeting: `${UNIVERSE_CONFIG.unlock.greetingPrefix} ${UNIVERSE_CONFIG.partner.girlfriendName} ♡`,
+        welcomeGreeting: UNIVERSE_CONFIG.unlock.greetingPrefix,
         welcomeSubtitle: UNIVERSE_CONFIG.unlock.subtitle,
         newYearQuote: UNIVERSE_CONFIG.newYear.preMidnightQuote,
-        newYearCelebrationHeading: `${UNIVERSE_CONFIG.newYear.celebrationHeadingPrefix} ${UNIVERSE_CONFIG.partner.girlfriendName}`,
+        newYearCelebrationHeading: UNIVERSE_CONFIG.newYear.celebrationHeadingPrefix,
         newYearCelebrationLines: [...UNIVERSE_CONFIG.newYear.celebrationLines],
         heroTitle: UNIVERSE_CONFIG.hero.heading,
         heroSubtitle: UNIVERSE_CONFIG.hero.subtitle,
         relationshipStartDate: "2026-01-01",
         finalCelebrationMessage:
-          "There's still one last surprise waiting for you...",
-        finaleFinalMessage:
-          "My Love,\n\nAnother year begins, and once again, the person\nI want beside me is you.\n\nI hope 2027 brings you everything you have been\nworking for, everything you have been praying for,\nand every happiness your heart deserves.\n\nI want to see you achieve your dreams, celebrate\nyour victories and smile even on ordinary days.\n\nI want more late-night conversations, more silly\narguments, more unexpected adventures and countless\nlittle moments that belong only to us.\n\nThere will be days when things aren't perfect,\nbut I hope we always find our way back to each other.\n\nThank you for being a beautiful part of my life.\n\nIf I had to choose again, in another year,\nin another lifetime, I would still choose you.\n\nHappy New Year, my favourite person.\n\nForever yours,\nAkash ♡",
+          "There's still one last surprise waiting for you, Baby...",
+        finaleFinalMessage: DEFAULT_FINALE_FINAL_MESSAGE,
         midnightSurpriseMessage:
-          "At the very first breath of 2027, my quietest prayer is still your happiness, your warmth, and a lifetime of new years side by side. Happy Midnight, My Love ♡",
+          "At the very first breath of 2027, my quietest prayer is still your happiness, your warmth, and a lifetime of new years side by side. Happy Midnight, Meri Guddu! ❤️",
         midnightSurprisePhotoPath: "",
         certificateQuote:
           "Out of billions of people, in this lifetime and every other, my heart chooses you.",

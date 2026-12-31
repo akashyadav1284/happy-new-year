@@ -44,7 +44,6 @@ import type { UniverseContentBundle } from "@/types/content";
 import type {
   Phase3ContentBundle,
   Phase3SessionSubmission,
-  RoseReason,
   SubmissionStatus,
 } from "@/types/phase3";
 import type {
@@ -125,9 +124,7 @@ export function UniverseExperience({
   );
   const [giftOpen, setGiftOpen] = useState(false);
   const [giftOpenProgress, setGiftOpenProgress] = useState(0);
-  const [selectedRoseId, setSelectedRoseId] = useState<string | null>(
-    phase3Content.giftBox.roses[0]?.id ?? null
-  );
+  const [giftBiggestSurprise, setGiftBiggestSurprise] = useState(false);
 
   // Phase 5 Grand Finale state
   const [finaleStep, setFinaleStep] = useState<GrandFinaleStep>("seq1-universe");
@@ -405,6 +402,7 @@ export function UniverseExperience({
     setEnvelopeOpenProgress(0);
     setGiftOpen(false);
     setGiftOpenProgress(0);
+    setGiftBiggestSurprise(false);
     setNewYearPhase("approaching-2026");
     setStage("unlock");
   }, []);
@@ -448,10 +446,6 @@ export function UniverseExperience({
     }
   }, [giftOpen]);
 
-  const handleSelectRose = useCallback((rose: RoseReason) => {
-    setSelectedRoseId(rose.id);
-  }, []);
-
   const isPhase2Stage =
     stage === "story-transition" ||
     stage === "memories-gallery" ||
@@ -478,9 +472,6 @@ export function UniverseExperience({
   const selectedMemory =
     content.memories.find((m) => m.id === selectedMemoryId) ?? null;
 
-  const selectedRose =
-    phase3Content.giftBox.roses.find((r) => r.id === selectedRoseId) ?? null;
-
   const showPhase2Nav =
     stage === "memories-gallery" ||
     stage === "love-letter" ||
@@ -500,7 +491,6 @@ export function UniverseExperience({
           stage={stage}
           isPageVisible={isPageVisible}
           content={content}
-          phase3Content={phase3Content}
           holdProgress={holdProgress}
           portalProgress={portalProgress}
           newYearPhase={newYearPhase}
@@ -513,7 +503,7 @@ export function UniverseExperience({
           envelopeOpenProgress={envelopeOpenProgress}
           giftOpen={giftOpen}
           giftOpenProgress={giftOpenProgress}
-          selectedRoseId={selectedRoseId}
+          giftBiggestSurprise={giftBiggestSurprise}
           finaleStep={finaleStep}
           finaleMemoryIndex={finaleMemoryIndex}
           finaleHoldProgress={finaleHoldProgress}
@@ -527,7 +517,6 @@ export function UniverseExperience({
           }}
           onTapSeal={handleTapSeal}
           onPullGiftRibbon={handlePullGiftRibbon}
-          onSelectRose={handleSelectRose}
           onCanvasReady={() => setAssetsReady(true)}
           onWebGLError={() =>
             setCapabilities((prev) => ({
@@ -721,7 +710,12 @@ export function UniverseExperience({
             authorName={customisation?.authorName}
             heading={customisation?.heroTitle}
             subtitle={customisation?.heroSubtitle}
-            quotes={content.quotes.romanticQuotes}
+            quotes={Array.from(
+              new Set([
+                ...content.quotes.romanticQuotes,
+                ...phase3Content.wishes27.map((w) => w.text),
+              ])
+            )}
             onExploreStory={enterStoryTransition}
           />
         )}
@@ -796,13 +790,20 @@ export function UniverseExperience({
         {stage === "gift-box" && (
           <GiftBoxOverlay
             key="gift-box"
-            giftBox={phase3Content.giftBox}
             isOpen={giftOpen}
-            selectedRose={selectedRose}
             webglSupported={capabilities.webglSupported}
+            biggestSurpriseActive={giftBiggestSurprise}
+            onBiggestSurpriseChange={setGiftBiggestSurprise}
             onPullRibbon={handlePullGiftRibbon}
-            onSelectRose={handleSelectRose}
-            onContinueToReply={() => setStage("her-reply")}
+            onReplayGift={() => {
+              setGiftBiggestSurprise(false);
+              setGiftOpen(false);
+              setGiftOpenProgress(0);
+            }}
+            onContinueToReply={() => {
+              setGiftBiggestSurprise(false);
+              setStage("her-reply");
+            }}
           />
         )}
 
