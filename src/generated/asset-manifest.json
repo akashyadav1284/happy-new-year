@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-31T13:47:46.679Z",
-  "totalCount": 0,
+  "generatedAt": "2026-12-31T13:59:21.060Z",
+  "totalCount": 4,
   "categories": [
     "photos",
     "memories",
@@ -11,5 +11,50 @@
     "videos",
     "sounds"
   ],
-  "items": []
+  "items": [
+    {
+      "id": "assets/memories/photo-1.jpg",
+      "category": "memories",
+      "filename": "photo-1.jpg",
+      "assetPath": "assets/memories/photo-1.jpg",
+      "mediaUrl": "/api/media/memories/photo-1.jpg",
+      "mediaType": "image",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 88389,
+      "updatedAt": "2026-12-31T13:58:59.129Z"
+    },
+    {
+      "id": "assets/memories/photo-2.jpg",
+      "category": "memories",
+      "filename": "photo-2.jpg",
+      "assetPath": "assets/memories/photo-2.jpg",
+      "mediaUrl": "/api/media/memories/photo-2.jpg",
+      "mediaType": "image",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 88753,
+      "updatedAt": "2026-12-31T13:58:59.130Z"
+    },
+    {
+      "id": "assets/memories/photo-3.jpg",
+      "category": "memories",
+      "filename": "photo-3.jpg",
+      "assetPath": "assets/memories/photo-3.jpg",
+      "mediaUrl": "/api/media/memories/photo-3.jpg",
+      "mediaType": "image",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 45676,
+      "updatedAt": "2026-12-31T13:58:59.132Z"
+    },
+    {
+      "id": "assets/memories/photo-4.jpg",
+      "category": "memories",
+      "filename": "photo-4.jpg",
+      "assetPath": "assets/memories/photo-4.jpg",
+      "mediaUrl": "/api/media/memories/photo-4.jpg",
+      "mediaType": "image",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 148302,
+      "updatedAt": "2026-12-31T13:58:59.136Z"
+    }
+  ]
 }
