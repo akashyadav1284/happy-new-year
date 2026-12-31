@@ -26,8 +26,33 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://guddu-akash.vercel.app"
+  ),
   title: UNIVERSE_CONFIG.meta.siteTitle,
   description: UNIVERSE_CONFIG.meta.description,
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: UNIVERSE_CONFIG.meta.siteTitle,
+    title: UNIVERSE_CONFIG.meta.siteTitle,
+    description: UNIVERSE_CONFIG.meta.description,
+    images: [
+      {
+        url: "/og-cover.jpg",
+        width: 1200,
+        height: 630,
+        type: "image/jpeg",
+        alt: "Our Universe 2027 — Made with love",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: UNIVERSE_CONFIG.meta.siteTitle,
+    description: UNIVERSE_CONFIG.meta.description,
+    images: ["/og-cover.jpg"],
+  },
   robots: {
     index: false,
     follow: false,
