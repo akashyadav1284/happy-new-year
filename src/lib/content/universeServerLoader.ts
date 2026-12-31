@@ -329,20 +329,39 @@ export async function loadUniverseForViewer(): Promise<LoadedUniversePayload> {
               type: q.type as Phase3ContentBundle["quizQuestions"][number]["type"],
               prompt: q.prompt,
               hint: q.hint || undefined,
-              options: q.options?.length ? q.options : undefined,
+              options: q.options?.length
+                ? q.options.map((o) => ({
+                    id: String(o.id),
+                    label: String(o.label),
+                    ...(o.emoji ? { emoji: String(o.emoji) } : {}),
+                  }))
+                : undefined,
               photoSrc: q.photoAssetPath
                 ? resolveMediaUrl(q.photoAssetPath)
                 : undefined,
-              blankParts: q.blankParts?.length ? q.blankParts : undefined,
+              blankParts: q.blankParts?.length ? [...q.blankParts] : undefined,
               blankCount: q.blankCount || undefined,
               pair:
                 q.pair?.length === 2
-                  ? [q.pair[0], q.pair[1]]
+                  ? [
+                      {
+                        id: String(q.pair[0].id),
+                        label: String(q.pair[0].label),
+                        ...(q.pair[0].emoji ? { emoji: String(q.pair[0].emoji) } : {}),
+                      },
+                      {
+                        id: String(q.pair[1].id),
+                        label: String(q.pair[1].label),
+                        ...(q.pair[1].emoji ? { emoji: String(q.pair[1].emoji) } : {}),
+                      },
+                    ]
                   : undefined,
-              isFactual: q.isFactual,
+              isFactual: Boolean(q.isFactual),
               correctAnswer:
                 q.correctAnswer !== null && q.correctAnswer !== undefined
-                  ? (q.correctAnswer as unknown as string | string[])
+                  ? Array.isArray(q.correctAnswer)
+                    ? q.correctAnswer.map(String)
+                    : String(q.correctAnswer)
                   : undefined,
               reactionNote: q.reactionNote || undefined,
             }))
@@ -370,8 +389,12 @@ export async function loadUniverseForViewer(): Promise<LoadedUniversePayload> {
           : fallbackPhase3.scratchRewards,
       giftBox: giftMessage
         ? {
-            quote: giftMessage.quote,
-            roses: giftMessage.roses,
+            quote: String(giftMessage.quote),
+            roses: (giftMessage.roses ?? []).map((r) => ({
+              id: String(r.id),
+              label: String(r.label),
+              reason: String(r.reason),
+            })),
           }
         : fallbackPhase3.giftBox,
       openWhenLetters:

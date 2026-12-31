@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { GuestAccessGate } from "@/components/GuestAccessGate";
 import { UniverseExperience } from "@/components/UniverseExperience";
 import {
@@ -23,6 +24,7 @@ function publicAssetExists(publicPath: string): boolean {
 }
 
 async function UniverseHomeContent() {
+  await connection();
   const gateActive = isGuestGateActive();
   const authenticated = await isGuestOrAdminAuthenticated();
 
