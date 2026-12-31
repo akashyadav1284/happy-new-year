@@ -9,7 +9,6 @@ import {
   ChevronRight,
   Sparkles,
   RotateCcw,
-  PenTool,
   ArrowRight,
   CalendarHeart,
 } from "lucide-react";
@@ -23,7 +22,7 @@ export interface GiftBoxOverlayProps {
   onBiggestSurpriseChange: (active: boolean) => void;
   onPullRibbon: () => void;
   onReplayGift: () => void;
-  onContinueToReply: () => void;
+  onContinueToDreams: () => void;
 }
 
 type GiftKey = "g" | "u1" | "d1" | "d2" | "u2";
@@ -94,7 +93,7 @@ export function GiftBoxOverlay({
   onBiggestSurpriseChange,
   onPullRibbon,
   onReplayGift,
-  onContinueToReply,
+  onContinueToDreams,
 }: GiftBoxOverlayProps) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [openedKeys, setOpenedKeys] = useState<GiftKey[]>(["g"]);
@@ -608,11 +607,11 @@ export function GiftBoxOverlay({
 
               <MagneticButton
                 type="button"
-                onClick={onContinueToReply}
+                onClick={onContinueToDreams}
                 className="min-h-[44px] liquid-glass-light inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-sans font-semibold text-[#D6336C] shadow-lg cursor-pointer"
               >
-                <PenTool className="w-4 h-4" />
-                <span>Write From Your Heart ♡</span>
+                <Sparkles className="w-4 h-4" />
+                <span>Our 2027 Dreams ♡</span>
                 <ArrowRight className="w-4 h-4" />
               </MagneticButton>
             </div>

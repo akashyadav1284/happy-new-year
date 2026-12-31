@@ -181,7 +181,6 @@ export function UniverseCanvas({
     stage === "quiz-entrance" ||
     stage === "love-quiz" ||
     stage === "gift-box" ||
-    stage === "her-reply" ||
     stage === "bucket-list";
 
   const fantasyMix = isBrightWorld ? 1 : 0;

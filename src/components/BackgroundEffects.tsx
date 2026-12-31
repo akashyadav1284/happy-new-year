@@ -179,7 +179,6 @@ export function BackgroundEffects({
       stage === "love-letter" ||
       stage === "phase2-ending" ||
       stage === "gift-box" ||
-      stage === "her-reply" ||
       isBrightWorld);
 
   return (

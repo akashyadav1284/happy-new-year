@@ -11,7 +11,6 @@ import {
   Lock,
   Gift,
   BookOpen,
-  PenTool,
   Award,
   Clock,
 } from "lucide-react";
@@ -66,7 +65,6 @@ export interface GrandFinaleOverlayProps {
   onMidnightUnlockedChange: (unlocked: boolean) => void;
   onReplayStory: () => void;
   onViewMemories: () => void;
-  onSendAnotherLetter: () => void;
 }
 
 export function GrandFinaleOverlay({
@@ -92,7 +90,6 @@ export function GrandFinaleOverlay({
   onMidnightUnlockedChange,
   onReplayStory,
   onViewMemories,
-  onSendAnotherLetter,
 }: GrandFinaleOverlayProps) {
   const [seq2LineIdx, setSeq2LineIdx] = useState(0);
   const [seq2BurstKey, setSeq2BurstKey] = useState(0);
@@ -825,14 +822,6 @@ export function GrandFinaleOverlay({
                 >
                   <BookOpen className="w-4 h-4 text-[#E8C5A0]" />
                   <span>View Our Memories</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={onSendAnotherLetter}
-                  className="min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#FF699E] to-[#D6336C] text-white px-6 py-3 text-sm font-sans font-semibold shadow-xl cursor-pointer"
-                >
-                  <PenTool className="w-4 h-4" />
-                  <span>Send Me Another Letter</span>
                 </button>
               </div>
             </motion.div>

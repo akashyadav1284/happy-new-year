@@ -11,7 +11,6 @@ export type ExperienceStage =
   | "quiz-entrance"
   | "love-quiz"
   | "gift-box"
-  | "her-reply"
   | "bucket-list"
   | "phase3-ending"
   | "our-forever";

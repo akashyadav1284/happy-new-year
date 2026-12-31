@@ -27,7 +27,6 @@ import { Phase2EndingOverlay } from "@/components/Phase2Ending";
 import { QuizEntranceOverlay } from "@/components/phase3/QuizEntrance";
 import { LoveQuiz } from "@/components/phase3/LoveQuiz";
 import { GiftBoxOverlay } from "@/components/phase3/GiftBox";
-import { HerPersonalReplyChapter } from "@/components/phase3/HerPersonalReply";
 import { BucketListChapter } from "@/components/phase3/BucketList";
 import { Phase3EndingOverlay } from "@/components/phase3/Phase3Ending";
 import {
@@ -44,7 +43,6 @@ import type { UniverseContentBundle } from "@/types/content";
 import type {
   Phase3ContentBundle,
   Phase3SessionSubmission,
-  SubmissionStatus,
 } from "@/types/phase3";
 import type {
   DeviceCapabilities,
@@ -62,14 +60,6 @@ export interface UniverseExperienceProps {
   dbConfigured?: boolean;
   customisation?: SiteCustomisation;
 }
-
-const INITIAL_SUBMISSION_STATUS: SubmissionStatus = {
-  state: "idle",
-  mode: "local-preview",
-  message: "",
-  updatedAt: null,
-  submissionId: null,
-};
 
 export function UniverseExperience({
   content,
@@ -119,9 +109,6 @@ export function UniverseExperience({
       submittedAt: null,
     })
   );
-  const [submissionStatus, setSubmissionStatus] = useState<SubmissionStatus>(
-    INITIAL_SUBMISSION_STATUS
-  );
   const [giftOpen, setGiftOpen] = useState(false);
   const [giftOpenProgress, setGiftOpenProgress] = useState(0);
   const [giftBiggestSurprise, setGiftBiggestSurprise] = useState(false);
@@ -169,16 +156,6 @@ export function UniverseExperience({
       );
       const draft = submissionService.loadDraft();
       setSessionDraft(draft);
-      if (draft.submittedAt) {
-        setSubmissionStatus({
-          state: "preview_saved",
-          mode: submissionService.mode,
-          message:
-            "Preview Mode: Sealed in temporary session memory. Live delivery to Akash activates in Phase 4.",
-          updatedAt: draft.submittedAt,
-          submissionId: `preview-${draft.sessionId.slice(0, 8)}`,
-        });
-      }
     });
 
     const handleVisibility = () => {
@@ -456,7 +433,6 @@ export function UniverseExperience({
     stage === "quiz-entrance" ||
     stage === "love-quiz" ||
     stage === "gift-box" ||
-    stage === "her-reply" ||
     stage === "bucket-list" ||
     stage === "phase3-ending" ||
     stage === "our-forever";
@@ -480,7 +456,6 @@ export function UniverseExperience({
   const showPhase3Nav =
     stage === "love-quiz" ||
     stage === "gift-box" ||
-    stage === "her-reply" ||
     stage === "bucket-list";
 
   return (
@@ -621,7 +596,6 @@ export function UniverseExperience({
           {[
             { id: "love-quiz" as const, label: "Quiz" },
             { id: "gift-box" as const, label: "Gift" },
-            { id: "her-reply" as const, label: "Reply" },
             { id: "bucket-list" as const, label: "Dreams" },
           ].map((item) => {
             const active = stage === item.id;
@@ -800,30 +774,10 @@ export function UniverseExperience({
               setGiftOpen(false);
               setGiftOpenProgress(0);
             }}
-            onContinueToReply={() => {
+            onContinueToDreams={() => {
               setGiftBiggestSurprise(false);
-              setStage("her-reply");
+              setStage("bucket-list");
             }}
-          />
-        )}
-
-        {stage === "her-reply" && (
-          <HerPersonalReplyChapter
-            key="her-reply"
-            sessionDraft={sessionDraft}
-            submissionStatus={submissionStatus}
-            dbConfigured={dbConfigured}
-            authorName={customisation?.authorName}
-            onReplyChange={(personalReply) =>
-              updateSessionDraft({ personalReply })
-            }
-            onClearDraft={() => {
-              const cleared = submissionService.clearDraft();
-              setSessionDraft(cleared);
-              setSubmissionStatus(INITIAL_SUBMISSION_STATUS);
-            }}
-            onSubmissionStatusChange={setSubmissionStatus}
-            onContinueToBucketList={() => setStage("bucket-list")}
           />
         )}
 
@@ -901,12 +855,6 @@ export function UniverseExperience({
             onViewMemories={() => {
               setSelectedMemoryId(null);
               setStage("memories-gallery");
-            }}
-            onSendAnotherLetter={() => {
-              const fresh = submissionService.clearDraft();
-              setSessionDraft(fresh);
-              setSubmissionStatus(INITIAL_SUBMISSION_STATUS);
-              setStage("her-reply");
             }}
           />
         )}
