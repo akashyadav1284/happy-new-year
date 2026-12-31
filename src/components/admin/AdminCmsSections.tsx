@@ -1752,10 +1752,10 @@ export function BucketListManagerPanel({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-serif text-2xl font-medium text-[#261327]">
-            Our 2027 Bucket List &amp; Her Selections
+            Akash &amp; Guddu&apos;s 2027 Delulu Bucket List &amp; Demands
           </h2>
           <p className="text-xs font-sans text-[#D6336C]">
-            Plans she ticked or custom ideas she added appear with pink badges.
+            Demands she picked or custom ideas she added appear with pink badges.
           </p>
         </div>
 
@@ -1767,8 +1767,8 @@ export function BucketListManagerPanel({
                 ...prev,
                 {
                   id: `bl-${Date.now()}`,
-                  title: "Watch monsoon rain with hot chai",
-                  category: "Cosy",
+                  title: "Random late-night pani puri run",
+                  category: "Desi Romance",
                   isCustom: false,
                   selectedByGuest: false,
                   enabled: true,

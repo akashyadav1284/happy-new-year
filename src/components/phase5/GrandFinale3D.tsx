@@ -131,7 +131,7 @@ function ParticleHeartAndInfinity3D({
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       uniforms: {
-        uPixelRatio: { value: gl.getPixelRatio() },
+        uPixelRatio: { value: Math.min(gl.getPixelRatio(), 1.5) },
       },
     });
 
@@ -176,7 +176,7 @@ function ParticleHeartAndInfinity3D({
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       uniforms: {
-        uPixelRatio: { value: gl.getPixelRatio() },
+        uPixelRatio: { value: Math.min(gl.getPixelRatio(), 1.5) },
       },
     });
 
@@ -268,7 +268,7 @@ export function GrandFinale3D({
   const { gl } = useThree();
   const starRef = useRef<THREE.Points>(null);
 
-  const starCount = tier === "high" ? 1400 : tier === "balanced" ? 680 : 240;
+  const starCount = tier === "high" ? 650 : tier === "balanced" ? 360 : 140;
 
   const starData = useMemo(() => {
     const pos = new Float32Array(starCount * 3);
@@ -312,7 +312,7 @@ export function GrandFinale3D({
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       uniforms: {
-        uPixelRatio: { value: gl.getPixelRatio() },
+        uPixelRatio: { value: Math.min(gl.getPixelRatio(), 1.5) },
       },
     });
 

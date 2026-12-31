@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import React, { useEffect, useMemo, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { createMiniHeartGeometry } from "@/lib/three/heartGeometry";
 import type { PerformanceTier, PointerOffset } from "@/types/universe";
@@ -69,6 +69,7 @@ export function ParticleSystem({
   reducedMotion = false,
   heroWarmth = 0,
 }: ParticleSystemProps) {
+  const { gl } = useThree();
   const pointsRef = useRef<THREE.Points>(null);
   const miniHeartsRef = useRef<THREE.Group>(null);
 
@@ -149,14 +150,20 @@ export function ParticleSystem({
   const shaderUniforms = useMemo(
     () => ({
       uPixelRatio: {
-        value: typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 2) : 1.5,
+        value: Math.min(gl.getPixelRatio(), 1.5),
       },
     }),
-    []
+    [gl]
   );
 
   const miniHeartGeo = useMemo(() => createMiniHeartGeometry(), []);
-  const miniHeartCount = tier === "high" ? 10 : tier === "balanced" ? 6 : 3;
+  const miniHeartCount = tier === "high" ? 7 : tier === "balanced" ? 4 : 2;
+
+  useEffect(() => {
+    return () => {
+      miniHeartGeo.dispose();
+    };
+  }, [miniHeartGeo]);
 
   useFrame((state) => {
     const pts = pointsRef.current;

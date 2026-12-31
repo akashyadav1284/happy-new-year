@@ -161,27 +161,27 @@ export function Phase2EndingOverlay({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.75 }}
-      className="relative z-20 min-h-dvh w-full flex flex-col items-center justify-center px-6 text-center safe-inset-padding select-none"
+      className="relative z-20 flex-1 min-h-full w-full flex flex-col items-center justify-center px-4 sm:px-6 py-4 text-center pb-[max(1.25rem,env(safe-area-inset-bottom))] select-none"
       aria-label="Ready for Our Couple Quiz"
     >
-      <div className="liquid-glass-light max-w-xl rounded-[32px] px-7 py-9 sm:px-11 sm:py-12 shadow-2xl">
-        <div className="inline-flex items-center gap-2 rounded-full bg-[#FFF8FB]/80 px-4 py-1.5 text-[11px] uppercase tracking-[0.24em] text-[#D6336C] font-semibold">
+      <div className="liquid-glass-light max-w-xl w-full rounded-[28px] px-6 py-8 sm:px-11 sm:py-12 shadow-2xl">
+        <div className="inline-flex items-center gap-2 rounded-full bg-[#FFF8FB]/90 px-4 py-1.5 text-[11px] uppercase tracking-[0.24em] text-[#D6336C] font-semibold">
           <HelpCircle className="w-3.5 h-3.5 text-[#E8C5A0]" />
           <span>Next Up • Phase 3</span>
         </div>
 
-        <h2 className="mt-5 font-serif text-2xl sm:text-4xl font-medium text-[#261327] leading-snug">
+        <h2 className="mt-4 font-serif text-[clamp(1.45rem,5.5vw,2.25rem)] font-medium text-[#261327] leading-snug">
           {quotes.phase2EndingTitle}
         </h2>
-        <p className="mt-3 font-serif italic text-lg sm:text-2xl text-[#D6336C]">
+        <p className="mt-3 font-serif italic text-[clamp(1rem,4vw,1.35rem)] text-[#D6336C]">
           {quotes.phase2EndingSubtitle}
         </p>
 
-        <div className="mt-8">
+        <div className="mt-7">
           <MagneticButton
             type="button"
             onClick={onPlayQuiz}
-            className="liquid-glass-light inline-flex items-center gap-2.5 rounded-full px-8 py-4 text-sm sm:text-base font-sans font-semibold text-[#D6336C] shadow-[0_18px_45px_rgba(214,51,108,0.24)] hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+            className="liquid-glass-light min-h-[46px] inline-flex items-center gap-2.5 rounded-full px-8 py-3.5 text-sm sm:text-base font-sans font-semibold text-[#D6336C] shadow-[0_14px_38px_rgba(214,51,108,0.24)] hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
           >
             <Sparkles className="w-4 h-4 text-[#E8C5A0]" />
             <span>{quotes.phase2EndingCta}</span>

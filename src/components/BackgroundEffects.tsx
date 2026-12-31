@@ -18,32 +18,6 @@ const AURORA_FRAGMENT = /* glsl */ `
   uniform float uTime;
   uniform float uFantasyMix; // 0 = Midnight Plum night, 1 = Bright Romantic Pink world
 
-  float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-  }
-
-  float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    float a = hash(i);
-    float b = hash(i + vec2(1.0, 0.0));
-    float c = hash(i + vec2(0.0, 1.0));
-    float d = hash(i + vec2(1.0, 1.0));
-    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-  }
-
-  float fbm(vec2 p) {
-    float v = 0.0;
-    float amp = 0.5;
-    for (int i = 0; i < 4; i++) {
-      v += amp * noise(p);
-      p *= 2.02;
-      amp *= 0.5;
-    }
-    return v;
-  }
-
   void main() {
     vec2 uv = vUv;
     vec3 nightBottom = vec3(0.149, 0.075, 0.153); // #261327 Midnight Plum
@@ -55,23 +29,23 @@ const AURORA_FRAGMENT = /* glsl */ `
     vec3 baseDay = mix(dayBottom, dayTop, smoothstep(0.0, 1.0, uv.y));
     vec3 col = mix(baseNight, baseDay, uFantasyMix);
 
-    // Flowing pink & plum aurora ribbons
-    float n1 = fbm(vec2(uv.x * 2.4 + uTime * 0.04, uv.y * 1.8 - uTime * 0.025));
-    float n2 = fbm(vec2(uv.x * 3.1 - uTime * 0.03, uv.y * 2.2 + n1 * 0.9));
-    float ribbon = smoothstep(0.38, 0.78, n2) * smoothstep(0.15, 0.85, uv.y);
+    // Lightweight GPU-friendly trigonometric aurora ribbons (zero FBM per-pixel loops)
+    float wave1 = sin(uv.x * 4.2 + uTime * 0.25 + sin(uv.y * 3.1 - uTime * 0.14));
+    float wave2 = cos(uv.x * 5.4 - uTime * 0.18 + uv.y * 2.8);
+    float ribbon = smoothstep(-0.2, 0.95, wave1 * 0.55 + wave2 * 0.45) * smoothstep(0.12, 0.88, uv.y);
 
     vec3 auroraRose = vec3(1.0, 0.412, 0.620);    // #FF699E
     vec3 auroraGold = vec3(0.91, 0.773, 0.627);   // #E8C5A0
     vec3 auroraPlum = vec3(0.45, 0.18, 0.48);
 
-    vec3 auroraColor = mix(auroraPlum, auroraRose, n1);
-    auroraColor = mix(auroraColor, auroraGold, smoothstep(0.62, 0.92, n2) * 0.55);
+    vec3 auroraColor = mix(auroraPlum, auroraRose, 0.5 + 0.5 * wave1);
+    auroraColor = mix(auroraColor, auroraGold, smoothstep(0.35, 0.95, wave2) * 0.48);
 
-    col += auroraColor * ribbon * mix(0.55, 0.35, uFantasyMix);
+    col += auroraColor * ribbon * mix(0.48, 0.3, uFantasyMix);
 
     // Soft glowing horizon bloom
     float horizon = exp(-pow((uv.y - 0.32) * 3.2, 2.0));
-    col += vec3(1.0, 0.72, 0.84) * horizon * mix(0.16, 0.28, uFantasyMix);
+    col += vec3(1.0, 0.72, 0.84) * horizon * mix(0.14, 0.24, uFantasyMix);
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -160,14 +134,14 @@ export function BackgroundEffects({
   }, [petalCount]);
 
   const stars = useMemo(() => {
-    const count = reducedMotion ? 14 : 26;
+    const count = reducedMotion ? 8 : 12;
     return Array.from({ length: count }).map((_, idx) => ({
       idx,
       left: ((idx * 53 + 7) % 96) + 2,
       top: ((idx * 29 + 5) % 90) + 4,
       size: idx % 3 === 0 ? 3 : 2,
       delay: ((idx * 0.43) % 4).toFixed(2),
-      duration: (2.6 + (idx % 4) * 0.9).toFixed(2),
+      duration: (2.8 + (idx % 4) * 0.9).toFixed(2),
     }));
   }, [reducedMotion]);
 
@@ -198,29 +172,29 @@ export function BackgroundEffects({
         />
       )}
 
-      {/* Subtle parallax aurora glow orbs */}
+      {/* Lightweight radial-gradient aura glows (zero heavy CSS blur() filters) */}
       <div
-        className="absolute -inset-16 transition-transform duration-700 ease-out opacity-55"
+        className="absolute -inset-12 transition-transform duration-700 ease-out opacity-65"
         style={{
           transform: reducedMotion
             ? "none"
-            : `translate3d(${pointer.x * 16}px, ${pointer.y * 14}px, 0)`,
+            : `translate3d(${pointer.x * 12}px, ${pointer.y * 10}px, 0)`,
         }}
       >
         <div
-          className="animate-aurora absolute left-[10%] top-[12%] h-[42vmax] w-[42vmax] rounded-full blur-[100px] transition-colors duration-1000"
+          className="animate-aurora absolute left-[4%] top-[8%] h-[48vmax] w-[48vmax] rounded-full"
           style={{
             background: isBrightWorld
-              ? "rgba(255, 105, 158, 0.24)"
-              : "rgba(255, 105, 158, 0.16)",
+              ? "radial-gradient(circle, rgba(255,105,158,0.22) 0%, transparent 68%)"
+              : "radial-gradient(circle, rgba(255,105,158,0.16) 0%, transparent 68%)",
           }}
         />
         <div
-          className="animate-aurora absolute right-[6%] bottom-[10%] h-[36vmax] w-[36vmax] rounded-full blur-[110px] transition-colors duration-1000"
+          className="animate-aurora absolute right-[4%] bottom-[8%] h-[44vmax] w-[44vmax] rounded-full"
           style={{
             background: isBrightWorld
-              ? "rgba(232, 197, 160, 0.34)"
-              : "rgba(232, 197, 160, 0.12)",
+              ? "radial-gradient(circle, rgba(232,197,160,0.26) 0%, transparent 68%)"
+              : "radial-gradient(circle, rgba(232,197,160,0.12) 0%, transparent 68%)",
             animationDelay: "-4s",
           }}
         />
@@ -278,8 +252,8 @@ export function BackgroundEffects({
         </div>
       )}
 
-      {/* Subtle animated film grain */}
-      <div className="film-grain absolute -inset-6 opacity-[0.038] mix-blend-overlay" />
+      {/* Subtle static film grain (no GPU-thrashing transform loop) */}
+      <div className="film-grain absolute inset-0 opacity-[0.025] mix-blend-overlay" />
     </div>
   );
 }

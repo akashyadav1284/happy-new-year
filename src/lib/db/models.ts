@@ -195,6 +195,7 @@ export interface QuizQuestionDoc {
   type: string;
   prompt: string;
   hint: string;
+  placeholder?: string;
   options: Array<{ id: string; label: string; emoji?: string }>;
   photoAssetPath: string;
   blankParts: string[];
@@ -213,6 +214,7 @@ const QuizQuestionSchema = new Schema<QuizQuestionDoc>(
     type: { type: String, required: true },
     prompt: { type: String, required: true },
     hint: { type: String, default: "" },
+    placeholder: { type: String, default: "" },
     options: { type: [{ id: String, label: String, emoji: String }], default: [] },
     photoAssetPath: { type: String, default: "" },
     blankParts: { type: [String], default: [] },

@@ -1,57 +1,59 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Play,
-  Pause,
-  Volume2,
-  VolumeX,
-  RotateCcw,
-  ChevronUp,
-  ChevronDown,
-  Disc3,
-} from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { MusicTrackContent } from "@/types/content";
 
 const VOLUME_STORAGE_KEY = "our_universe_music_volume";
 const MUTE_STORAGE_KEY = "our_universe_music_muted";
-const BAR_COUNT = 12;
+const MAX_PLAY_COUNT = 2;
+export const MUSIC_BAR_COUNT = 8;
 
-function formatTime(seconds: number): string {
+export function formatMusicTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
   const mins = Math.floor(seconds / 60);
   const secs = Math.floor(seconds % 60);
   return `${mins}:${String(secs).padStart(2, "0")}`;
 }
 
-export interface MusicControllerProps {
+export interface UseMusicPlayerOptions {
   track: MusicTrackContent;
-  /** Checked server-side so missing files never trigger 404 console errors */
   hasCustomAudioFile: boolean;
   hasCoverArt: boolean;
-  isBrightWorld: boolean;
-  onReplay: () => void;
-  showReplay: boolean;
-  /** Shared mute state exposed for optional page-turn SFX */
-  onMuteChange?: (muted: boolean) => void;
-  /** Admin toggle to enable or disable background music */
   enabled?: boolean;
-  /** Admin toggle to loop background music */
   loop?: boolean;
+  onMuteChange?: (muted: boolean) => void;
 }
 
-export function MusicController({
+export interface MusicPlayerState {
+  canPlayAudio: boolean;
+  hasCover: boolean;
+  track: MusicTrackContent;
+  isPlaying: boolean;
+  volume: number;
+  isMuted: boolean;
+  currentTime: number;
+  duration: number;
+  progressPct: number;
+  togglePlay: () => Promise<void>;
+  handleVolumeChange: (nextVol: number) => void;
+  toggleMute: () => void;
+  handleSeek: (nextTime: number) => void;
+  bindVisualizerBar: (index: number, el: HTMLSpanElement | null) => void;
+}
+
+/**
+ * Headless persistent music player hook.
+ * Equalizer bars are animated directly via DOM refs so audio playback
+ * triggers zero 60Hz React component re-renders on mobile devices.
+ */
+export function useMusicPlayer({
   track,
   hasCustomAudioFile,
   hasCoverArt,
-  isBrightWorld,
-  onReplay,
-  showReplay,
-  onMuteChange,
   enabled = true,
   loop = true,
-}: MusicControllerProps) {
+  onMuteChange,
+}: UseMusicPlayerOptions): MusicPlayerState {
   const canPlayAudio =
     enabled &&
     Boolean(
@@ -59,22 +61,28 @@ export function MusicController({
     );
   const hasCover =
     hasCoverArt || Boolean(track.coverArtSrc && track.coverArtSrc.startsWith("/api/media/"));
+
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
   const [volume, setVolume] = useState<number>(track.defaultVolume);
   const [isMuted, setIsMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [bars, setBars] = useState<number[]>(() =>
-    Array.from({ length: BAR_COUNT }, () => 0.2)
-  );
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const fadeRafRef = useRef<number | null>(null);
+  const barElsRef = useRef<Array<HTMLSpanElement | null>>([]);
   const volumeRef = useRef(volume);
   const mutedRef = useRef(isMuted);
+  const playCountRef = useRef(0);
+  const autoStartAttemptedRef = useRef(false);
+  const userPausedRef = useRef(false);
+  const isPlayingRef = useRef(false);
+
+  const bindVisualizerBar = useCallback((index: number, el: HTMLSpanElement | null) => {
+    barElsRef.current[index] = el;
+  }, []);
 
   useEffect(() => {
     volumeRef.current = volume;
@@ -82,7 +90,11 @@ export function MusicController({
     onMuteChange?.(isMuted);
   }, [isMuted, onMuteChange, volume]);
 
-  // Restore saved volume & mute preferences after mount
+  useEffect(() => {
+    isPlayingRef.current = isPlaying;
+  }, [isPlaying]);
+
+  // Restore persisted volume & mute state
   useEffect(() => {
     const rafId = requestAnimationFrame(() => {
       try {
@@ -104,50 +116,6 @@ export function MusicController({
     return () => cancelAnimationFrame(rafId);
   }, []);
 
-  // Initialise HTML5 <audio> ONLY when user-supplied file exists and music is enabled
-  useEffect(() => {
-    if (!canPlayAudio || typeof Audio === "undefined") {
-      const raf = requestAnimationFrame(() => {
-        setIsPlaying(false);
-        setDuration(0);
-        setCurrentTime(0);
-      });
-      return () => cancelAnimationFrame(raf);
-    }
-
-    const audio = new Audio(track.audioSrc);
-    audio.loop = loop;
-    audio.preload = "metadata";
-    audio.volume = 0;
-
-    const handleLoadedMetadata = () => {
-      setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
-    };
-    const handleTimeUpdate = () => {
-      setCurrentTime(audio.currentTime || 0);
-    };
-    const handleEnded = () => {
-      setIsPlaying(false);
-    };
-
-    audio.addEventListener("loadedmetadata", handleLoadedMetadata);
-    audio.addEventListener("timeupdate", handleTimeUpdate);
-    audio.addEventListener("ended", handleEnded);
-    audioRef.current = audio;
-
-    return () => {
-      if (fadeRafRef.current !== null) {
-        cancelAnimationFrame(fadeRafRef.current);
-      }
-      audio.pause();
-      audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
-      audio.removeEventListener("timeupdate", handleTimeUpdate);
-      audio.removeEventListener("ended", handleEnded);
-      audioRef.current = null;
-      analyserRef.current = null;
-    };
-  }, [canPlayAudio, loop, track.audioSrc]);
-
   const fadeAudioTo = useCallback(
     (targetVolume: number, durationMs: number, onComplete?: () => void) => {
       const audio = audioRef.current;
@@ -155,7 +123,6 @@ export function MusicController({
         onComplete?.();
         return;
       }
-
       if (fadeRafRef.current !== null) {
         cancelAnimationFrame(fadeRafRef.current);
       }
@@ -183,7 +150,135 @@ export function MusicController({
     []
   );
 
-  // Connect Web Audio AnalyserNode (purely passive FFT visualisation of user's track)
+  // Initialise HTML5 audio cleanly when local track exists; plays up to MAX_PLAY_COUNT (2) times then closes
+  useEffect(() => {
+    if (!canPlayAudio || typeof Audio === "undefined") {
+      const raf = requestAnimationFrame(() => {
+        setIsPlaying(false);
+        setDuration(0);
+        setCurrentTime(0);
+      });
+      return () => cancelAnimationFrame(raf);
+    }
+
+    const audio = new Audio(track.audioSrc);
+    // Keep native loop off so we explicitly count 2 full plays before closing
+    audio.loop = false;
+    audio.preload = "auto";
+    audio.volume = 0;
+    playCountRef.current = 0;
+    autoStartAttemptedRef.current = false;
+    userPausedRef.current = false;
+
+    let lastUiSec = -1;
+    let disposed = false;
+
+    const handleLoadedMetadata = () => {
+      setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
+    };
+    const handleTimeUpdate = () => {
+      const sec = Math.floor(audio.currentTime || 0);
+      if (sec !== lastUiSec) {
+        lastUiSec = sec;
+        setCurrentTime(audio.currentTime || 0);
+      }
+    };
+    const handleEnded = () => {
+      if (disposed) return;
+      if (playCountRef.current < MAX_PLAY_COUNT) {
+        playCountRef.current += 1;
+        audio.currentTime = 0;
+        audio.volume = mutedRef.current ? 0 : volumeRef.current;
+        void audio.play().catch(() => {
+          setIsPlaying(false);
+        });
+        return;
+      }
+      // Completed 2 full plays -> close/stop playback cleanly
+      if (fadeRafRef.current !== null) {
+        cancelAnimationFrame(fadeRafRef.current);
+        fadeRafRef.current = null;
+      }
+      audio.pause();
+      audio.currentTime = 0;
+      setCurrentTime(0);
+      setIsPlaying(false);
+    };
+
+    audio.addEventListener("loadedmetadata", handleLoadedMetadata);
+    audio.addEventListener("timeupdate", handleTimeUpdate);
+    audio.addEventListener("ended", handleEnded);
+    audioRef.current = audio;
+
+    const startAutoPlay = () => {
+      if (disposed || autoStartAttemptedRef.current || userPausedRef.current) return;
+      if (isPlayingRef.current) {
+        autoStartAttemptedRef.current = true;
+        return;
+      }
+      playCountRef.current = 1;
+      audio.currentTime = 0;
+      audio.volume = 0;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise
+          .then(() => {
+            if (disposed) return;
+            autoStartAttemptedRef.current = true;
+            setIsPlaying(true);
+            fadeAudioTo(mutedRef.current ? 0 : volumeRef.current, 600);
+          })
+          .catch(() => {
+            // Browser blocked unmuted autoplay before first user gesture; keep listener armed
+            playCountRef.current = 0;
+          });
+      }
+    };
+
+    // Attempt immediate autoplay on interface entry
+    startAutoPlay();
+
+    // Fallback for iOS Safari / Android Chrome strict autoplay: trigger immediately on first user interaction inside the interface
+    const onFirstGesture = (ev: Event) => {
+      if (disposed || autoStartAttemptedRef.current || userPausedRef.current) return;
+      const target = ev.target as HTMLElement | null;
+      if (target && target.closest?.("[data-music-control='true']")) return;
+      startAutoPlay();
+    };
+
+    window.addEventListener("pointerdown", onFirstGesture, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("keydown", onFirstGesture, {
+      capture: true,
+      passive: true,
+    });
+
+    return () => {
+      disposed = true;
+      window.removeEventListener("pointerdown", onFirstGesture, {
+        capture: true,
+      });
+      window.removeEventListener("keydown", onFirstGesture, {
+        capture: true,
+      });
+      if (fadeRafRef.current !== null) {
+        cancelAnimationFrame(fadeRafRef.current);
+      }
+      audio.pause();
+      audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
+      audio.removeEventListener("timeupdate", handleTimeUpdate);
+      audio.removeEventListener("ended", handleEnded);
+      audioRef.current = null;
+      analyserRef.current = null;
+      if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+        void audioCtxRef.current.close().catch(() => {});
+        audioCtxRef.current = null;
+      }
+    };
+  }, [canPlayAudio, fadeAudioTo, loop, track.audioSrc]);
+
   const ensureAnalyser = useCallback(() => {
     const audio = audioRef.current;
     if (!audio || analyserRef.current || typeof window === "undefined") return;
@@ -197,7 +292,7 @@ export function MusicController({
       const ctx = new AudioCtx();
       const source = ctx.createMediaElementSource(audio);
       const analyser = ctx.createAnalyser();
-      analyser.fftSize = 64;
+      analyser.fftSize = 32;
       analyser.smoothingTimeConstant = 0.8;
 
       source.connect(analyser);
@@ -206,95 +301,113 @@ export function MusicController({
       audioCtxRef.current = ctx;
       analyserRef.current = analyser;
     } catch {
-      // Visualiser smoothly falls back to CSS bar animation if MediaElementSource cannot attach
+      // Fallback to CSS pulse via DOM refs
     }
   }, []);
 
-  // Audio visualiser animation loop while playing
+  // Direct DOM equalizer updates (~15 FPS throttle) to keep mobile CPU free
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying) {
+      barElsRef.current.forEach((el) => {
+        if (el) el.style.height = "3px";
+      });
+      return;
+    }
+
     let rafId = 0;
-    const freqData = new Uint8Array(32);
+    let lastDraw = 0;
+    const freqData = new Uint8Array(16);
 
     const tick = (now: number) => {
+      rafId = requestAnimationFrame(tick);
+      if (document.hidden || now - lastDraw < 65) return;
+      lastDraw = now;
+
       if (analyserRef.current && canPlayAudio) {
         analyserRef.current.getByteFrequencyData(freqData);
-        const nextBars = Array.from({ length: BAR_COUNT }, (_, idx) => {
-          const val = freqData[idx + 1] ?? 0;
-          return Math.max(0.18, Math.min(1, val / 210));
-        });
-        setBars(nextBars);
+        for (let i = 0; i < MUSIC_BAR_COUNT; i++) {
+          const el = barElsRef.current[i];
+          if (!el) continue;
+          const val = freqData[i + 1] ?? 0;
+          const h = Math.max(3, Math.round(Math.min(1, val / 210) * 16));
+          el.style.height = `${h}px`;
+        }
       } else {
         const t = now * 0.004;
-        setBars(
-          Array.from({ length: BAR_COUNT }, (_, idx) =>
-            Math.max(0.2, 0.35 + 0.35 * Math.abs(Math.sin(t + idx * 0.55)))
-          )
-        );
+        for (let i = 0; i < MUSIC_BAR_COUNT; i++) {
+          const el = barElsRef.current[i];
+          if (!el) continue;
+          const h = Math.round((0.35 + 0.55 * Math.abs(Math.sin(t + i * 0.6))) * 16);
+          el.style.height = `${Math.max(3, h)}px`;
+        }
       }
-      rafId = requestAnimationFrame(tick);
     };
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
   }, [canPlayAudio, isPlaying]);
 
-  const togglePlay = async () => {
-    if (!canPlayAudio) {
-      // Expand to clearly explain where to place the custom audio file without generating music
-      setIsExpanded(true);
-      return;
-    }
-
+  const togglePlay = useCallback(async () => {
+    if (!canPlayAudio) return;
     const audio = audioRef.current;
     if (!audio) return;
 
     if (isPlaying) {
-      fadeAudioTo(0, 420, () => {
+      userPausedRef.current = true;
+      fadeAudioTo(0, 350, () => {
         audio.pause();
       });
       setIsPlaying(false);
       return;
     }
 
-    ensureAnalyser();
-    if (audioCtxRef.current?.state === "suspended") {
-      await audioCtxRef.current.resume().catch(() => {});
+    userPausedRef.current = false;
+    autoStartAttemptedRef.current = true;
+    if (playCountRef.current === 0 || playCountRef.current >= MAX_PLAY_COUNT) {
+      playCountRef.current = 1;
+      audio.currentTime = 0;
     }
 
     try {
       audio.volume = 0;
       await audio.play();
+      ensureAnalyser();
+      if (audioCtxRef.current?.state === "suspended") {
+        void audioCtxRef.current.resume().catch(() => {});
+      }
       const target = mutedRef.current ? 0 : volumeRef.current;
-      fadeAudioTo(target, 700);
+      fadeAudioTo(target, 600);
       setIsPlaying(true);
     } catch {
       setIsPlaying(false);
     }
-  };
+  }, [canPlayAudio, ensureAnalyser, fadeAudioTo, isPlaying]);
 
-  const handleVolumeChange = (nextVol: number) => {
-    const clamped = Math.max(0, Math.min(1, nextVol));
-    setVolume(clamped);
-    if (clamped > 0 && isMuted) {
-      setIsMuted(false);
+  const handleVolumeChange = useCallback(
+    (nextVol: number) => {
+      const clamped = Math.max(0, Math.min(1, nextVol));
+      setVolume(clamped);
+      if (clamped > 0 && isMuted) {
+        setIsMuted(false);
+        try {
+          window.localStorage.setItem(MUTE_STORAGE_KEY, "false");
+        } catch {
+          // Ignore
+        }
+      }
       try {
-        window.localStorage.setItem(MUTE_STORAGE_KEY, "false");
+        window.localStorage.setItem(VOLUME_STORAGE_KEY, String(clamped));
       } catch {
         // Ignore
       }
-    }
-    try {
-      window.localStorage.setItem(VOLUME_STORAGE_KEY, String(clamped));
-    } catch {
-      // Ignore
-    }
-    if (audioRef.current && isPlaying) {
-      audioRef.current.volume = clamped;
-    }
-  };
+      if (audioRef.current && isPlaying) {
+        audioRef.current.volume = clamped;
+      }
+    },
+    [isMuted, isPlaying]
+  );
 
-  const toggleMute = () => {
+  const toggleMute = useCallback(() => {
     const nextMuted = !isMuted;
     setIsMuted(nextMuted);
     try {
@@ -303,271 +416,43 @@ export function MusicController({
       // Ignore
     }
     if (audioRef.current && isPlaying) {
-      fadeAudioTo(nextMuted ? 0 : volume, 260);
+      fadeAudioTo(nextMuted ? 0 : volume, 250);
     }
-  };
+  }, [fadeAudioTo, isMuted, isPlaying, volume]);
 
-  const handleSeek = (nextTime: number) => {
-    if (!audioRef.current || !Number.isFinite(duration) || duration <= 0) return;
-    audioRef.current.currentTime = nextTime;
-    setCurrentTime(nextTime);
-  };
+  const handleSeek = useCallback(
+    (nextTime: number) => {
+      if (!audioRef.current || !Number.isFinite(duration) || duration <= 0) return;
+      audioRef.current.currentTime = nextTime;
+      setCurrentTime(nextTime);
+    },
+    [duration]
+  );
 
-  const pillStyle = isBrightWorld
-    ? "liquid-glass-light text-[#261327]"
-    : "liquid-glass-pill text-[#FFF8FB]";
-
-  const accentMutedText = isBrightWorld ? "text-[#261327]/65" : "text-[#FFE4EF]/70";
   const progressPct =
     duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
-  return (
-    <div
-      className="fixed top-4 right-4 sm:top-6 sm:right-6 z-40 flex flex-col items-end gap-2 max-w-[calc(100vw-2rem)]"
-      style={{
-        paddingTop: "env(safe-area-inset-top)",
-        paddingRight: "env(safe-area-inset-right)",
-      }}
-    >
-      {/* Compact Floating Pill Row */}
-      <div className="flex items-center gap-2">
-        {showReplay && (
-          <button
-            type="button"
-            onClick={onReplay}
-            aria-label="Replay experience from the beginning"
-            title="Replay experience"
-            className={`${pillStyle} inline-flex items-center justify-center gap-1.5 rounded-full min-h-[44px] min-w-[44px] px-3.5 py-2 text-xs font-sans font-medium hover:scale-[1.03] active:scale-95 transition-all cursor-pointer`}
-          >
-            <RotateCcw className="w-4 h-4" />
-            <span className="hidden md:inline">Replay</span>
-          </button>
-        )}
+  return {
+    canPlayAudio,
+    hasCover,
+    track,
+    isPlaying,
+    volume,
+    isMuted,
+    currentTime,
+    duration,
+    progressPct,
+    togglePlay,
+    handleVolumeChange,
+    toggleMute,
+    handleSeek,
+    bindVisualizerBar,
+  };
+}
 
-        {canPlayAudio && (
-          <div
-            className={`${pillStyle} inline-flex items-center gap-2 rounded-full min-h-[44px] pl-2 pr-3 py-1.5 transition-all`}
-          >
-            {/* Rotating miniature vinyl record */}
-            <button
-              type="button"
-              onClick={togglePlay}
-              aria-label={
-                isPlaying
-                  ? `Pause ${track.title}`
-                  : `Play ${track.title}`
-              }
-              aria-pressed={isPlaying}
-              className="relative flex items-center justify-center w-8 h-8 rounded-full bg-[#261327] text-[#FFF8FB] shrink-0 cursor-pointer hover:scale-105 active:scale-95 transition-transform overflow-hidden border border-[#E8C5A0]/50"
-            >
-              {hasCover ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={track.coverArtSrc}
-                  alt={track.title}
-                  className={`w-full h-full object-cover ${
-                    isPlaying ? "animate-[spin_6s_linear_infinite]" : ""
-                  }`}
-                />
-              ) : (
-                <Disc3
-                  className={`w-4 h-4 text-[#FFB7D5] ${
-                    isPlaying ? "animate-[spin_5s_linear_infinite]" : ""
-                  }`}
-                />
-              )}
-              <span className="absolute inset-0 flex items-center justify-center bg-black/25">
-                {isPlaying ? (
-                  <Pause className="w-3 h-3 text-[#FFF8FB]" />
-                ) : (
-                  <Play className="w-3 h-3 text-[#FFF8FB] translate-x-[0.5px]" />
-                )}
-              </span>
-            </button>
-
-            {/* Song title + mini visualiser */}
-            <button
-              type="button"
-              onClick={() => setIsExpanded((prev) => !prev)}
-              className="flex items-center gap-2 text-left cursor-pointer min-w-0"
-              aria-expanded={isExpanded}
-              aria-label={isExpanded ? "Minimise music player" : "Expand music player"}
-            >
-              <div className="hidden sm:flex flex-col leading-tight max-w-[148px]">
-                <span className="text-[11px] font-sans font-semibold truncate">
-                  {track.title}
-                </span>
-                <span className={`text-[9px] truncate ${accentMutedText}`}>
-                  {canPlayAudio
-                    ? isPlaying
-                      ? "Playing"
-                      : "Paused"
-                    : "Tap for song setup"}
-                </span>
-              </div>
-
-              {isPlaying && (
-                <div className="flex items-end gap-[2px] h-3" aria-hidden="true">
-                  {bars.slice(0, 4).map((val, idx) => (
-                    <span
-                      key={idx}
-                      className="w-[2px] rounded-full bg-[#FF699E] transition-all duration-75"
-                      style={{ height: `${Math.round(val * 12)}px` }}
-                    />
-                  ))}
-                </div>
-              )}
-
-              {isExpanded ? (
-                <ChevronUp className="w-3.5 h-3.5 opacity-75 shrink-0" />
-              ) : (
-                <ChevronDown className="w-3.5 h-3.5 opacity-75 shrink-0" />
-              )}
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Expanded Floating Glass Music Player */}
-      <AnimatePresence>
-        {canPlayAudio && isExpanded && (
-          <motion.div
-            initial={{ opacity: 0, y: -8, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.96 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className={`${
-              isBrightWorld ? "liquid-glass-light text-[#261327]" : "liquid-glass text-[#FFF8FB]"
-            } w-[290px] sm:w-[320px] rounded-3xl p-4 shadow-2xl`}
-            role="region"
-            aria-label="Romantic Music Player"
-          >
-            <div className="flex items-center gap-3.5">
-              {/* Vinyl + Cover Artwork */}
-              <div className="relative w-14 h-14 shrink-0 flex items-center justify-center">
-                <div
-                  className={`w-14 h-14 rounded-full bg-gradient-to-br from-[#261327] via-[#4a1c42] to-[#1a0a1b] border border-[#E8C5A0]/50 shadow-lg flex items-center justify-center overflow-hidden ${
-                    isPlaying ? "animate-[spin_6s_linear_infinite]" : ""
-                  }`}
-                >
-                  {hasCover ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={track.coverArtSrc}
-                      alt={track.title}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#FFB7D5] to-[#D6336C] border-2 border-[#FFF8FB]/70 flex items-center justify-center">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#261327]" />
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <p className="font-serif text-sm font-semibold truncate">
-                  {track.title}
-                </p>
-                <p className={`text-[11px] font-sans truncate ${accentMutedText}`}>
-                  {track.artist}
-                </p>
-                {/* Animated audio visualiser */}
-                <div className="mt-2 flex items-end gap-[3px] h-4" aria-hidden="true">
-                  {bars.map((val, idx) => (
-                    <span
-                      key={idx}
-                      className="flex-1 rounded-full transition-all duration-75"
-                      style={{
-                        height: `${isPlaying ? Math.max(3, Math.round(val * 16)) : 3}px`,
-                        background:
-                          idx % 3 === 0 ? "#E8C5A0" : "#FF699E",
-                        opacity: isPlaying ? 0.9 : 0.35,
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Seekable Progress Bar */}
-            <div className="mt-3.5">
-              <input
-                type="range"
-                min={0}
-                max={duration > 0 ? duration : 100}
-                step={0.5}
-                value={duration > 0 ? currentTime : 0}
-                disabled={!canPlayAudio || duration <= 0}
-                onChange={(e) => handleSeek(Number.parseFloat(e.target.value))}
-                aria-label="Seek music progress"
-                className="w-full h-1.5 accent-[#FF699E] cursor-pointer disabled:opacity-45"
-                style={{
-                  background: `linear-gradient(to right, #FF699E ${progressPct}%, rgba(255,183,213,0.28) ${progressPct}%)`,
-                }}
-              />
-              <div className={`mt-1 flex justify-between text-[10px] tabular-nums ${accentMutedText}`}>
-                <span>{formatTime(currentTime)}</span>
-                <span>{duration > 0 ? formatTime(duration) : "--:--"}</span>
-              </div>
-            </div>
-
-            {/* Playback + Volume Controls */}
-            <div className="mt-3 flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={togglePlay}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#FF699E] text-[#FFF8FB] px-3.5 py-1.5 text-xs font-sans font-semibold shadow-md hover:bg-[#D6336C] active:scale-95 transition-all cursor-pointer"
-              >
-                {isPlaying ? (
-                  <>
-                    <Pause className="w-3.5 h-3.5" />
-                    <span>Pause</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="w-3.5 h-3.5" />
-                    <span>Play</span>
-                  </>
-                )}
-              </button>
-
-              <div className="flex items-center gap-2 flex-1 justify-end">
-                <button
-                  type="button"
-                  onClick={toggleMute}
-                  aria-label={isMuted ? "Unmute music" : "Mute music"}
-                  className="p-1.5 rounded-full hover:bg-white/15 transition-colors cursor-pointer"
-                >
-                  {isMuted || volume === 0 ? (
-                    <VolumeX className="w-4 h-4 opacity-75" />
-                  ) : (
-                    <Volume2 className="w-4 h-4 text-[#FF699E]" />
-                  )}
-                </button>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.02}
-                  value={isMuted ? 0 : volume}
-                  onChange={(e) => handleVolumeChange(Number.parseFloat(e.target.value))}
-                  aria-label="Music volume"
-                  className="w-20 h-1.5 accent-[#FF699E] cursor-pointer"
-                />
-              </div>
-            </div>
-
-            {!canPlayAudio && (
-              <p className={`mt-2.5 text-[10px] leading-snug ${accentMutedText}`}>
-                Add your MP3/WAV song to{" "}
-                <code className="font-mono">assets/music/</code> and select it in{" "}
-                <code className="font-mono">/admin</code> to enable playback.
-              </p>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
+/**
+ * Legacy-compatible export preserved for any external imports.
+ */
+export function MusicController() {
+  return null;
 }

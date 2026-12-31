@@ -325,12 +325,13 @@ export function MemoryGallery3D({
     };
   }, [ribbonGeometry]);
 
-  // Responsive camera framing for mobile vs desktop
+  // Responsive camera framing accounting for both portrait width and short screens
   useFrame((state) => {
     const cam = state.camera;
     const elapsed = state.clock.elapsedTime;
     const isNarrow = viewport.width < 5;
-    const baseZ = selectedId ? (isNarrow ? 6.2 : 5.4) : isNarrow ? 6.4 : 5.2;
+    const shortBoost = viewport.height < 6 ? 0.65 : 0;
+    const baseZ = (selectedId ? (isNarrow ? 6.4 : 5.5) : isNarrow ? 6.6 : 5.4) + shortBoost;
 
     cam.position.x = THREE.MathUtils.lerp(
       cam.position.x,
@@ -524,59 +525,61 @@ export function MemoryGalleryOverlay({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.7 }}
-      className="pointer-events-none relative z-20 min-h-dvh w-full flex flex-col items-center justify-between px-4 sm:px-6 pt-16 pb-6 safe-inset-padding select-none"
+      className="pointer-events-none relative z-20 flex-1 min-h-full w-full flex flex-col items-center justify-between px-4 sm:px-6 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] select-none"
       aria-label="Our Memory Universe Gallery"
     >
       {/* Header */}
-      <header className="text-center max-w-lg pointer-events-none">
+      <header className="text-center max-w-lg pointer-events-none shrink-0">
         <span className="font-sans text-[10px] sm:text-xs uppercase tracking-[0.26em] text-[#D6336C]/80 font-semibold">
           Chapter II • Memories
         </span>
-        <h2 className="mt-1 font-serif text-2xl sm:text-4xl font-medium text-[#261327]">
+        <h2 className="mt-1 font-serif text-[clamp(1.45rem,5.5vw,2.25rem)] font-medium text-[#261327] leading-tight">
           {quotes.galleryTitle}
         </h2>
-        <p className="mt-1 font-sans text-xs sm:text-sm text-[#261327]/65">
+        <p className="mt-1 font-sans text-xs sm:text-sm text-[#261327]/70">
           Swipe or drag to explore • Tap any photograph to step closer
         </p>
       </header>
 
-      {/* Non-WebGL 2D Responsive Polaroid Fallback */}
-      {!webglSupported && activeMemory && (
-        <div className="pointer-events-auto my-4 w-full max-w-md flex flex-col items-center">
-          <motion.button
-            type="button"
-            key={activeMemory.id}
-            initial={{ opacity: 0, scale: 0.96, rotate: -1.5 }}
-            animate={{ opacity: 1, scale: 1, rotate: activeIndex % 2 === 0 ? -1 : 1 }}
-            onClick={() => openMemory(activeMemory)}
-            className="bg-[#FFF8FB] p-3 pb-6 rounded-md shadow-2xl border border-[#FFB7D5]/60 cursor-pointer hover:scale-[1.02] transition-transform max-w-[290px] w-full"
-          >
-            <div className="w-full overflow-hidden rounded-sm bg-[#FFE4EF] flex items-center justify-center">
-              {!failedSrcs[activeMemory.id] ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={activeMemory.src}
-                  alt={activeMemory.title}
-                  onError={() =>
-                    setFailedSrcs((prev) => ({ ...prev, [activeMemory.id]: true }))
-                  }
-                  className="w-full max-h-64 object-contain"
-                />
-              ) : (
-                <div className="py-16 px-4 text-center font-serif italic text-[#D6336C]">
-                  {activeMemory.title}
-                </div>
-              )}
-            </div>
-            <p className="mt-3 font-script text-2xl text-[#D6336C]">
-              {activeMemory.title}
-            </p>
-            <p className="font-sans text-[11px] text-[#261327]/65">
-              {activeMemory.date}
-            </p>
-          </motion.button>
-        </div>
-      )}
+      {/* Center Stage Spacer for 3D Polaroids or Non-WebGL 2D Fallback */}
+      <div className="flex-1 min-h-[170px] sm:min-h-[220px] w-full flex items-center justify-center">
+        {!webglSupported && activeMemory && (
+          <div className="pointer-events-auto my-2 w-full max-w-md flex flex-col items-center">
+            <motion.button
+              type="button"
+              key={activeMemory.id}
+              initial={{ opacity: 0, scale: 0.96, rotate: -1.5 }}
+              animate={{ opacity: 1, scale: 1, rotate: activeIndex % 2 === 0 ? -1 : 1 }}
+              onClick={() => openMemory(activeMemory)}
+              className="bg-[#FFF8FB] p-3 pb-5 rounded-md shadow-2xl border border-[#FFB7D5]/60 cursor-pointer hover:scale-[1.02] transition-transform max-w-[270px] w-full"
+            >
+              <div className="w-full overflow-hidden rounded-sm bg-[#FFE4EF] flex items-center justify-center">
+                {!failedSrcs[activeMemory.id] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={activeMemory.src}
+                    alt={activeMemory.title}
+                    onError={() =>
+                      setFailedSrcs((prev) => ({ ...prev, [activeMemory.id]: true }))
+                    }
+                    className="w-full max-h-56 object-contain"
+                  />
+                ) : (
+                  <div className="py-16 px-4 text-center font-serif italic text-[#D6336C]">
+                    {activeMemory.title}
+                  </div>
+                )}
+              </div>
+              <p className="mt-3 font-script text-2xl text-[#D6336C]">
+                {activeMemory.title}
+              </p>
+              <p className="font-sans text-[11px] text-[#261327]/65">
+                {activeMemory.date}
+              </p>
+            </motion.button>
+          </div>
+        )}
+      </div>
 
       {/* Active Memory Quick Info + Navigation Controls */}
       <div className="pointer-events-auto w-full max-w-2xl flex flex-col items-center gap-4 mt-auto">
@@ -640,7 +643,7 @@ export function MemoryGalleryOverlay({
         <MagneticButton
           type="button"
           onClick={onContinueToLetter}
-          className="liquid-glass-light inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-sm sm:text-base font-sans font-semibold text-[#D6336C] shadow-[0_14px_38px_rgba(214,51,108,0.22)] hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+          className="liquid-glass-light min-h-[46px] inline-flex items-center gap-2.5 rounded-full px-7 py-3 text-sm sm:text-base font-sans font-semibold text-[#D6336C] shadow-[0_14px_38px_rgba(214,51,108,0.22)] hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
         >
           <Mail className="w-4 h-4" />
           <span>To My Dearest Guddu 💌</span>
@@ -656,7 +659,11 @@ export function MemoryGalleryOverlay({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35 }}
             onClick={closeMemory}
-            className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#261327]/55 backdrop-blur-lg overflow-y-auto"
+            className="pointer-events-auto fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 sm:p-6 bg-[#261327]/70 backdrop-blur-md overflow-y-auto"
+            style={{
+              paddingTop: "max(1rem, env(safe-area-inset-top))",
+              paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))",
+            }}
             role="dialog"
             aria-modal="true"
             aria-label={selectedMemory.title}

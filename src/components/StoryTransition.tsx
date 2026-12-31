@@ -148,15 +148,15 @@ export function StoryTransitionOverlay({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.6 }}
-      className="fixed inset-0 z-20 flex flex-col items-center justify-center px-6 text-center safe-inset-padding select-none"
+      className="relative z-20 flex-1 min-h-full w-full flex flex-col items-center justify-center px-5 py-6 text-center safe-inset-padding select-none"
       aria-label="Entering Our Memories"
     >
-      <div className="liquid-glass-light max-w-xl rounded-[32px] px-7 py-8 sm:px-10 sm:py-10 shadow-2xl">
+      <div className="liquid-glass-light max-w-xl w-full rounded-[28px] px-6 py-7 sm:px-10 sm:py-10 shadow-2xl">
         <motion.h2
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75 }}
-          className="font-serif text-2xl sm:text-4xl font-medium text-[#261327]"
+          className="font-serif text-[clamp(1.5rem,5.5vw,2.25rem)] font-medium text-[#261327]"
         >
           {quotes.storyTransitionHeading}
         </motion.h2>
@@ -164,7 +164,7 @@ export function StoryTransitionOverlay({
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, delay: 0.3 }}
-          className="mt-3 font-serif italic text-base sm:text-xl text-[#D6336C]"
+          className="mt-3 font-serif italic text-[clamp(0.95rem,3.6vw,1.25rem)] text-[#D6336C]"
         >
           {quotes.storyTransitionSubtitle}
         </motion.p>
@@ -173,7 +173,7 @@ export function StoryTransitionOverlay({
       <button
         type="button"
         onClick={onSkip}
-        className="mt-6 liquid-glass-light rounded-full px-4 py-1.5 text-xs font-sans text-[#D6336C]/85 hover:text-[#D6336C] cursor-pointer"
+        className="mt-6 min-h-[44px] liquid-glass-light rounded-full px-5 py-2 text-xs sm:text-sm font-sans font-semibold text-[#D6336C] hover:scale-[1.03] cursor-pointer"
       >
         Continue →
       </button>

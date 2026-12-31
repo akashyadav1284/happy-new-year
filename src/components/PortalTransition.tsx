@@ -144,7 +144,13 @@ export function PortalTransition3D({
  * HTML/CSS luminous transition veil that bridges the portal travel cleanly,
  * also acting as the non-WebGL portal animation fallback.
  */
-export function PortalTransitionOverlay({ progress }: { progress: number }) {
+export function PortalTransitionOverlay({
+  progress,
+  onSkip,
+}: {
+  progress: number;
+  onSkip?: () => void;
+}) {
   const flashOpacity =
     progress > 0.68 ? Math.sin(((progress - 0.68) / 0.32) * Math.PI) * 0.85 : 0;
 
@@ -153,9 +159,18 @@ export function PortalTransitionOverlay({ progress }: { progress: number }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="pointer-events-none fixed inset-0 z-25 flex items-center justify-center overflow-hidden"
-      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-25 flex flex-col items-center justify-end pb-[max(2rem,env(safe-area-inset-bottom))] overflow-hidden"
+      aria-hidden={!onSkip}
     >
+      {onSkip && (
+        <button
+          type="button"
+          onClick={onSkip}
+          className="pointer-events-auto relative z-30 min-h-[44px] rounded-full bg-[#261327]/75 border border-[#FFB7D5]/45 px-5 py-2 text-xs font-sans font-semibold text-[#FFE4EF] cursor-pointer"
+        >
+          Skip →
+        </button>
+      )}
       {/* Concentric light ring pulse */}
       <div
         className="w-64 h-64 rounded-full border border-[#FFB7D5]/60"

@@ -65,18 +65,24 @@ export async function POST(request: Request) {
     }
 
     if (selectedIds.length > 0 || addedCustomCount > 0) {
+      const summary = `Guddu selected ${selectedIds.length} 2027 demand(s)${
+        addedCustomCount > 0 ? ` and added ${addedCustomCount} custom demand(s)` : ""
+      }.`;
       const existingNotif = await NotificationModel.findOne({
         type: "bucket",
         isRead: false,
-      }).lean();
-      if (!existingNotif) {
+      });
+      if (existingNotif) {
+        existingNotif.title = "2027 Delulu Bucket List Updated";
+        existingNotif.summary = summary;
+        existingNotif.createdAt = new Date();
+        await existingNotif.save();
+      } else {
         await NotificationModel.create({
           id: `notif-${crypto.randomUUID()}`,
           type: "bucket",
-          title: "2027 Bucket List Updated",
-          summary: `She selected ${selectedIds.length} shared dreams${
-            addedCustomCount > 0 ? ` and added ${addedCustomCount} custom idea(s)` : ""
-          }.`,
+          title: "2027 Delulu Bucket List Updated",
+          summary,
           referenceId: "bucket-list",
           isRead: false,
           createdAt: new Date(),

@@ -6,12 +6,15 @@ import { MEMORIES_DATA } from "@/data/memories.data";
 import { LOVE_LETTER_DATA } from "@/data/loveLetter.data";
 import { MUSIC_DATA } from "@/data/music.data";
 import { QUOTES_DATA } from "@/data/quotes.data";
-import { QUIZ_QUESTIONS_DATA } from "@/data/quiz.data";
+import { LEGACY_QUIZ_IDS, QUIZ_QUESTIONS_DATA } from "@/data/quiz.data";
 import { WISHES_27_DATA } from "@/data/wishes27.data";
 import { SCRATCH_REWARDS_DATA } from "@/data/scratchCards.data";
 import { GIFT_BOX_DATA } from "@/data/giftBox.data";
 import { OPEN_WHEN_LETTERS_DATA } from "@/data/openWhen.data";
-import { BUCKET_LIST_DATA } from "@/data/bucketList.data";
+import {
+  BUCKET_LIST_DATA,
+  LEGACY_GENERIC_BUCKET_TITLES,
+} from "@/data/bucketList.data";
 import { hashSecret } from "@/lib/auth/crypto";
 import { connectDB } from "@/lib/db/mongoose";
 import {
@@ -155,26 +158,39 @@ export async function ensureDatabaseSeeded(): Promise<void> {
       });
     }
 
-    // 5. QuizQuestions
-    if ((await QuizQuestionModel.countDocuments()) === 0) {
-      await QuizQuestionModel.insertMany(
-        QUIZ_QUESTIONS_DATA.map((q) => ({
-          id: q.id,
-          order: q.order,
-          type: q.type,
-          prompt: q.prompt,
-          hint: q.hint ?? "",
-          options: q.options ?? [],
-          photoAssetPath: q.photoSrc ?? "",
-          blankParts: q.blankParts ?? [],
-          blankCount: q.blankCount ?? 3,
-          pair: q.pair ?? [],
-          isFactual: Boolean(q.isFactual),
-          correctAnswer: q.correctAnswer ?? null,
-          reactionNote: q.reactionNote ?? "",
-          enabled: true,
-        }))
+    // 5. QuizQuestions (remove old legacy default questions & seed the active 8 Guddu questions once; never touch QuizResponses)
+    await QuizQuestionModel.deleteMany({
+      id: { $in: [...LEGACY_QUIZ_IDS] },
+    });
+    const hasGudduQuiz = await QuizQuestionModel.exists({
+      id: { $regex: /^guddu-q-/ },
+    });
+    if (!hasGudduQuiz) {
+      const existingIds = new Set(
+        (await QuizQuestionModel.find({}, { id: 1 }).lean()).map((q) => q.id)
       );
+      const toInsert = QUIZ_QUESTIONS_DATA.filter((q) => !existingIds.has(q.id));
+      if (toInsert.length > 0) {
+        await QuizQuestionModel.insertMany(
+          toInsert.map((q) => ({
+            id: q.id,
+            order: q.order,
+            type: q.type,
+            prompt: q.prompt,
+            hint: q.hint ?? "",
+            placeholder: q.placeholder ?? "",
+            options: q.options ?? [],
+            photoAssetPath: q.photoSrc ?? "",
+            blankParts: q.blankParts ?? [],
+            blankCount: q.blankCount ?? 3,
+            pair: q.pair ?? [],
+            isFactual: Boolean(q.isFactual),
+            correctAnswer: q.correctAnswer ?? null,
+            reactionNote: q.reactionNote ?? "",
+            enabled: true,
+          }))
+        );
+      }
     }
 
     // 6. Wishes (27)
@@ -234,19 +250,35 @@ export async function ensureDatabaseSeeded(): Promise<void> {
       });
     }
 
-    // 10. BucketList
-    if ((await BucketListModel.countDocuments()) === 0) {
-      await BucketListModel.insertMany(
-        BUCKET_LIST_DATA.map((b) => ({
-          id: b.id,
-          title: b.title,
-          category: b.category,
-          isCustom: false,
-          selectedByGuest: false,
-          enabled: true,
-          createdAt: new Date(),
-        }))
+    // 10. BucketList (migrate untouched legacy generic defaults once, preserving any guest selections & custom/admin entries)
+    await BucketListModel.deleteMany({
+      id: { $in: ["bl-01", "bl-02", "bl-03", "bl-04", "bl-05", "bl-06", "bl-07", "bl-08", "bl-09", "bl-10"] },
+      title: { $in: [...LEGACY_GENERIC_BUCKET_TITLES] },
+      isCustom: false,
+      selectedByGuest: false,
+    });
+
+    const hasDeluluSeed = await BucketListModel.exists({
+      id: { $regex: /^delulu-/ },
+    });
+    if (!hasDeluluSeed) {
+      const existingIds = new Set(
+        (await BucketListModel.find({}, { id: 1 }).lean()).map((d) => d.id)
       );
+      const toInsert = BUCKET_LIST_DATA.filter((b) => !existingIds.has(b.id));
+      if (toInsert.length > 0) {
+        await BucketListModel.insertMany(
+          toInsert.map((b, idx) => ({
+            id: b.id,
+            title: b.title,
+            category: b.category,
+            isCustom: false,
+            selectedByGuest: false,
+            enabled: true,
+            createdAt: new Date(Date.now() + idx),
+          }))
+        );
+      }
     }
 
     globalForSeed.__universeSeeded = true;

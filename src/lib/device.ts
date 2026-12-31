@@ -64,29 +64,30 @@ export function getDeviceCapabilities(): DeviceCapabilities {
   ) {
     tier = "minimal";
   } else if (isMobileViewport || cores <= 4 || memory <= 4) {
+    // Always start mobile viewports in balanced mode for smooth battery & 60fps headroom
     tier = "balanced";
   }
 
   const dpr: [number, number] =
     tier === "high"
-      ? [1, isMobileViewport ? 1.75 : 2]
+      ? [1, isMobileViewport ? 1.5 : 1.75]
       : tier === "balanced"
-      ? [1, 1.5]
+      ? [1, 1.35]
       : [1, 1];
 
   const particleCount =
     tier === "high"
       ? isMobileViewport
-        ? 460
-        : 720
+        ? 260
+        : 520
       : tier === "balanced"
-      ? 340
-      : 120;
+      ? 180
+      : 72;
 
   const petalCount =
-    prefersReducedMotion ? 0 : tier === "high" ? 20 : tier === "balanced" ? 12 : 6;
+    prefersReducedMotion ? 0 : tier === "high" ? 10 : tier === "balanced" ? 6 : 0;
 
-  const fireworkDensity = tier === "high" ? 1 : tier === "balanced" ? 0.72 : 0.45;
+  const fireworkDensity = tier === "high" ? 0.9 : tier === "balanced" ? 0.6 : 0.38;
 
   return {
     webglSupported,

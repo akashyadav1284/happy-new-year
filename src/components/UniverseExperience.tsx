@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, MotionConfig } from "framer-motion";
 import {
   DEFAULT_FINALE_FINAL_MESSAGE,
   UNIVERSE_CONFIG,
@@ -18,7 +18,8 @@ import { HeartUnlock } from "@/components/HeartUnlock";
 import { PortalTransitionOverlay } from "@/components/PortalTransition";
 import { NewYearTransitionOverlay } from "@/components/NewYearTransition";
 import { RomanticHero } from "@/components/RomanticHero";
-import { MusicController } from "@/components/MusicController";
+import { useMusicPlayer } from "@/components/MusicController";
+import { MobileControlHeader } from "@/components/MobileControlHeader";
 import { RomanticMicroInteractions } from "@/components/RomanticMicroInteractions";
 import { StoryTransitionOverlay } from "@/components/StoryTransition";
 import { MemoryGalleryOverlay } from "@/components/MemoryGallery";
@@ -48,6 +49,7 @@ import type {
   DeviceCapabilities,
   ExperienceStage,
   NewYearPhase,
+  PerformanceTier,
   PointerOffset,
 } from "@/types/universe";
 
@@ -73,6 +75,11 @@ export function UniverseExperience({
     getDefaultDeviceCapabilities()
   );
   const [capabilitiesReady, setCapabilitiesReady] = useState(false);
+  const [qualityMode, setQualityMode] = useState<"auto" | PerformanceTier>("auto");
+  const [perfDowngradeSteps, setPerfDowngradeSteps] = useState(0);
+  const [reducedMotionOverride, setReducedMotionOverride] = useState(false);
+  const [tiltEnabled, setTiltEnabled] = useState(false);
+  const [webglLost, setWebglLost] = useState(false);
   const [isPageVisible, setIsPageVisible] = useState(true);
   const [stage, setStage] = useState<ExperienceStage>("loading");
   const [assetsReady, setAssetsReady] = useState(false);
@@ -105,7 +112,13 @@ export function UniverseExperience({
       scratchedRewardIds: [],
       openedEnvelopeIds: [],
       personalReply: { ...EMPTY_PERSONAL_REPLY },
-      bucketList: { ...DEFAULT_BUCKET_LIST, selectedIds: [], customIdeas: [] },
+      bucketList: {
+        ...DEFAULT_BUCKET_LIST,
+        selectedIds: phase3Content.bucketListItems
+          .filter((item) => item.selectedByGuest)
+          .map((item) => item.id),
+        customIdeas: [],
+      },
       submittedAt: null,
     })
   );
@@ -128,10 +141,75 @@ export function UniverseExperience({
   );
 
   const [pointer, setPointer] = useState<PointerOffset>({ x: 0, y: 0 });
-  const { tilt } = useDeviceTilt(
-    capabilitiesReady && !capabilities.prefersReducedMotion
+  const pointerLastRef = useRef({ time: 0, x: 0, y: 0 });
+  const {
+    tilt,
+    isSupported: tiltSupported,
+    requestTiltPermission,
+    resetTilt,
+  } = useDeviceTilt(
+    tiltEnabled &&
+      capabilitiesReady &&
+      !capabilities.prefersReducedMotion &&
+      !reducedMotionOverride
   );
   const celebrationStartedRef = useRef(false);
+
+  const effectiveCapabilities: DeviceCapabilities = useMemo(() => {
+    const prefersReduced =
+      capabilities.prefersReducedMotion || reducedMotionOverride;
+    let tier: PerformanceTier = capabilities.tier;
+    if (qualityMode !== "auto") {
+      tier = qualityMode;
+    } else if (perfDowngradeSteps > 0) {
+      if (tier === "high") {
+        tier = perfDowngradeSteps >= 2 ? "minimal" : "balanced";
+      } else if (tier === "balanced") {
+        tier = "minimal";
+      }
+    }
+    if (prefersReduced) tier = "minimal";
+
+    const dpr: [number, number] =
+      tier === "high"
+        ? [1, capabilities.isMobileViewport ? 1.5 : 1.75]
+        : tier === "balanced"
+        ? [1, 1.35]
+        : [1, 1];
+
+    const particleCount =
+      tier === "high"
+        ? capabilities.isMobileViewport
+          ? 260
+          : 520
+        : tier === "balanced"
+        ? 180
+        : 72;
+
+    const petalCount = prefersReduced
+      ? 0
+      : tier === "high"
+      ? 10
+      : tier === "balanced"
+      ? 6
+      : 0;
+
+    return {
+      ...capabilities,
+      webglSupported: capabilities.webglSupported && !webglLost,
+      prefersReducedMotion: prefersReduced,
+      tier,
+      dpr,
+      particleCount,
+      petalCount,
+    };
+  }, [
+    capabilities,
+    perfDowngradeSteps,
+    qualityMode,
+    reducedMotionOverride,
+    webglLost,
+  ]);
 
   const effectivePointer: PointerOffset = useMemo(
     () => ({
@@ -140,6 +218,14 @@ export function UniverseExperience({
     }),
     [pointer.x, pointer.y, tilt.x, tilt.y]
   );
+
+  const music = useMusicPlayer({
+    track: content.music,
+    hasCustomAudioFile,
+    hasCoverArt,
+    enabled: customisation?.music.enabled ?? true,
+    loop: customisation?.music.loop ?? true,
+  });
 
   // Hydrate accurate client capabilities, session draft, & listen to visibility/resize
   useEffect(() => {
@@ -152,7 +238,18 @@ export function UniverseExperience({
           .isPastMidnight
       );
       const draft = submissionService.loadDraft();
-      setSessionDraft(draft);
+      setSessionDraft((prev) => ({
+        ...draft,
+        bucketList: {
+          ...draft.bucketList,
+          selectedIds: Array.from(
+            new Set([
+              ...prev.bucketList.selectedIds,
+              ...draft.bucketList.selectedIds,
+            ])
+          ),
+        },
+      }));
     });
 
     const handleVisibility = () => {
@@ -171,21 +268,32 @@ export function UniverseExperience({
     };
   }, []);
 
-  const effectiveAssetsReady = assetsReady || !capabilities.webglSupported;
+  const effectiveAssetsReady = assetsReady || !effectiveCapabilities.webglSupported;
 
-  // Smooth cursor & gentle touch parallax
+  // Throttled cursor & gentle touch parallax (~20Hz max)
   useEffect(() => {
-    const handlePointerMove = (e: PointerEvent) => {
-      const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-      const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+    const emit = (clientX: number, clientY: number) => {
+      const now = performance.now();
+      if (now - pointerLastRef.current.time < 48) return;
+      const nx = (clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      const ny = (clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+      if (
+        Math.abs(nx - pointerLastRef.current.x) < 0.03 &&
+        Math.abs(ny - pointerLastRef.current.y) < 0.03
+      ) {
+        return;
+      }
+      pointerLastRef.current = { time: now, x: nx, y: ny };
       setPointer({ x: nx, y: ny });
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      emit(e.clientX, e.clientY);
     };
 
     const handleTouchMove = (e: TouchEvent) => {
       if (!e.touches[0]) return;
-      const nx = (e.touches[0].clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-      const ny = (e.touches[0].clientY / Math.max(1, window.innerHeight)) * 2 - 1;
-      setPointer({ x: nx, y: ny });
+      emit(e.touches[0].clientX, e.touches[0].clientY);
     };
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
@@ -196,30 +304,46 @@ export function UniverseExperience({
     };
   }, []);
 
-  // Phase 1 Portal fly-through animation loop
+  // Phase 1 Portal fly-through animation loop (visibility-safe + wall-clock recovery)
   useEffect(() => {
     if (stage !== "portal") return;
     let rafId = 0;
-    const duration = capabilities.prefersReducedMotion ? 750 : 2100;
-    const start = performance.now();
+    let done = false;
+    const duration = effectiveCapabilities.prefersReducedMotion ? 650 : 1950;
+    let elapsed = 0;
+    let last = performance.now();
+
+    const finish = () => {
+      if (done) return;
+      done = true;
+      celebrationStartedRef.current = false;
+      setNewYearPhase("approaching-2026");
+      setMorphProgress(0);
+      setApproachProgress(0);
+      setStage("newyear");
+    };
 
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
+      const dt = Math.min(64, Math.max(0, now - last));
+      last = now;
+      if (!document.hidden) elapsed += dt;
+      const t = Math.min(1, elapsed / duration);
       setPortalProgress(t);
-      if (t < 1) {
+      if (t < 1 && !done) {
         rafId = requestAnimationFrame(tick);
       } else {
-        celebrationStartedRef.current = false;
-        setNewYearPhase("approaching-2026");
-        setMorphProgress(0);
-        setApproachProgress(0);
-        setStage("newyear");
+        finish();
       }
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [capabilities.prefersReducedMotion, stage]);
+    const hardTimeout = window.setTimeout(finish, duration + 1800);
+    return () => {
+      done = true;
+      cancelAnimationFrame(rafId);
+      window.clearTimeout(hardTimeout);
+    };
+  }, [effectiveCapabilities.prefersReducedMotion, stage]);
 
   // Start the 6 -> 7 crack, swirl, and 2027 celebration choreography
   const startCelebrationSequence = useCallback(() => {
@@ -233,32 +357,56 @@ export function UniverseExperience({
     if (stage !== "newyear" || newYearPhase !== "approaching-2026") return;
 
     let rafId = 0;
-    const start = performance.now();
-    const approachMs = capabilities.prefersReducedMotion ? 700 : 2200;
+    let done = false;
+    let elapsed = 0;
+    let last = performance.now();
+    const approachMs = effectiveCapabilities.prefersReducedMotion ? 650 : 2000;
+
+    const finish = () => {
+      if (done) return;
+      done = true;
+      if (celebrationStartedRef.current) return;
+      const past = computeCountdown(
+        UNIVERSE_CONFIG.newYear.countdownTargetIso,
+        Date.now()
+      ).isPastMidnight;
+      setIsPastMidnight(past);
+
+      if (past) {
+        startCelebrationSequence();
+      } else {
+        setNewYearPhase((prev) =>
+          prev === "approaching-2026" ? "countdown-idle" : prev
+        );
+      }
+    };
 
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / approachMs);
+      const dt = Math.min(64, Math.max(0, now - last));
+      last = now;
+      if (!document.hidden) elapsed += dt;
+      const t = Math.min(1, elapsed / approachMs);
       setApproachProgress(t);
-      if (t < 1) {
+      if (t < 1 && !done) {
         rafId = requestAnimationFrame(tick);
       } else {
-        const past = computeCountdown(
-          UNIVERSE_CONFIG.newYear.countdownTargetIso,
-          Date.now()
-        ).isPastMidnight;
-        setIsPastMidnight(past);
-
-        if (past) {
-          startCelebrationSequence();
-        } else {
-          setNewYearPhase("countdown-idle");
-        }
+        finish();
       }
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [capabilities.prefersReducedMotion, newYearPhase, stage, startCelebrationSequence]);
+    const hardTimeout = window.setTimeout(finish, approachMs + 1800);
+    return () => {
+      done = true;
+      cancelAnimationFrame(rafId);
+      window.clearTimeout(hardTimeout);
+    };
+  }, [
+    effectiveCapabilities.prefersReducedMotion,
+    newYearPhase,
+    stage,
+    startCelebrationSequence,
+  ]);
 
   const isMorphing =
     stage === "newyear" &&
@@ -269,12 +417,24 @@ export function UniverseExperience({
     if (!isMorphing) return;
 
     let rafId = 0;
+    let done = false;
     let switchedPhase = false;
-    const duration = capabilities.prefersReducedMotion ? 900 : 3200;
-    const start = performance.now();
+    const duration = effectiveCapabilities.prefersReducedMotion ? 850 : 3000;
+    let elapsed = 0;
+    let last = performance.now();
+
+    const finish = () => {
+      if (done) return;
+      done = true;
+      setMorphProgress(1);
+      setNewYearPhase("celebrating-2027");
+    };
 
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
+      const dt = Math.min(64, Math.max(0, now - last));
+      last = now;
+      if (!document.hidden) elapsed += dt;
+      const t = Math.min(1, elapsed / duration);
       setMorphProgress(t);
 
       if (t >= 0.35 && !switchedPhase) {
@@ -282,71 +442,113 @@ export function UniverseExperience({
         setNewYearPhase("reconstructing-7");
       }
 
-      if (t < 1) {
+      if (t < 1 && !done) {
         rafId = requestAnimationFrame(tick);
       } else {
-        setNewYearPhase("celebrating-2027");
+        finish();
       }
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [capabilities.prefersReducedMotion, isMorphing]);
+    const hardTimeout = window.setTimeout(finish, duration + 2000);
+    return () => {
+      done = true;
+      cancelAnimationFrame(rafId);
+      window.clearTimeout(hardTimeout);
+    };
+  }, [effectiveCapabilities.prefersReducedMotion, isMorphing]);
 
   // Phase 2: Cinematic chapter transition from Hero -> Memory Gallery
   useEffect(() => {
     if (stage !== "story-transition") return;
 
     let rafId = 0;
-    const duration = capabilities.prefersReducedMotion ? 850 : 2700;
-    const start = performance.now();
+    let done = false;
+    const duration = effectiveCapabilities.prefersReducedMotion ? 750 : 2500;
+    let elapsed = 0;
+    let last = performance.now();
+
+    const finish = () => {
+      if (done) return;
+      done = true;
+      setStage("memories-gallery");
+    };
 
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
+      const dt = Math.min(64, Math.max(0, now - last));
+      last = now;
+      if (!document.hidden) elapsed += dt;
+      const t = Math.min(1, elapsed / duration);
       setStoryTransitionProgress(t);
-      if (t < 1) {
+      if (t < 1 && !done) {
         rafId = requestAnimationFrame(tick);
       } else {
-        setStage("memories-gallery");
+        finish();
       }
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [capabilities.prefersReducedMotion, stage]);
+    const hardTimeout = window.setTimeout(finish, duration + 1800);
+    return () => {
+      done = true;
+      cancelAnimationFrame(rafId);
+      window.clearTimeout(hardTimeout);
+    };
+  }, [effectiveCapabilities.prefersReducedMotion, stage]);
 
   // Phase 2: Envelope opening animation
   useEffect(() => {
     if (stage !== "love-letter" || envelopeState !== "opening") return;
 
     let rafId = 0;
-    const duration = capabilities.prefersReducedMotion ? 400 : 1550;
-    const start = performance.now();
+    let done = false;
+    const duration = effectiveCapabilities.prefersReducedMotion ? 350 : 1450;
+    let elapsed = 0;
+    let last = performance.now();
+
+    const finish = () => {
+      if (done) return;
+      done = true;
+      setEnvelopeOpenProgress(1);
+      setEnvelopeState("opened");
+    };
 
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
+      const dt = Math.min(64, Math.max(0, now - last));
+      last = now;
+      if (!document.hidden) elapsed += dt;
+      const t = Math.min(1, elapsed / duration);
       setEnvelopeOpenProgress(t);
-      if (t < 1) {
+      if (t < 1 && !done) {
         rafId = requestAnimationFrame(tick);
       } else {
-        setEnvelopeState("opened");
+        finish();
       }
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [capabilities.prefersReducedMotion, envelopeState, stage]);
+    const hardTimeout = window.setTimeout(finish, duration + 1500);
+    return () => {
+      done = true;
+      cancelAnimationFrame(rafId);
+      window.clearTimeout(hardTimeout);
+    };
+  }, [effectiveCapabilities.prefersReducedMotion, envelopeState, stage]);
 
-  // Phase 3: Gift box ribbon untie & bouquet bloom animation
+  // Phase 3: Gift box ribbon untie & reveal animation
   useEffect(() => {
     if (stage !== "gift-box" || !giftOpen) return;
 
     let rafId = 0;
-    const duration = capabilities.prefersReducedMotion ? 400 : 1650;
-    const start = performance.now();
+    let elapsed = 0;
+    let last = performance.now();
+    const duration = effectiveCapabilities.prefersReducedMotion ? 350 : 1550;
 
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
+      const dt = Math.min(64, Math.max(0, now - last));
+      last = now;
+      if (!document.hidden) elapsed += dt;
+      const t = Math.min(1, elapsed / duration);
       setGiftOpenProgress(t);
       if (t < 1) {
         rafId = requestAnimationFrame(tick);
@@ -355,7 +557,7 @@ export function UniverseExperience({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [capabilities.prefersReducedMotion, giftOpen, stage]);
+  }, [effectiveCapabilities.prefersReducedMotion, giftOpen, stage]);
 
   const handleMidnightReached = useCallback(() => {
     setIsPastMidnight(true);
@@ -445,18 +647,66 @@ export function UniverseExperience({
   const selectedMemory =
     content.memories.find((m) => m.id === selectedMemoryId) ?? null;
 
-  const showPhase2Nav =
-    stage === "memories-gallery" ||
-    stage === "love-letter" ||
-    stage === "phase2-ending";
+  const stageBadge = useMemo(() => {
+    const names: Record<ExperienceStage, string> = {
+      loading: "Our Universe",
+      unlock: "Unlock Heart",
+      portal: "Entering 2027",
+      newyear:
+        newYearPhase === "celebrating-2027" ? "Hello 2027" : "Goodbye 2026",
+      hero: "Our Universe 2027",
+      "story-transition": "Our Story",
+      "memories-gallery": "Our Memories",
+      "love-letter": "Love Letter",
+      "phase2-ending": "Chapter III",
+      "quiz-entrance": "Love Quiz",
+      "love-quiz": "Love Quiz",
+      "gift-box": "Guddu's Gift",
+      "bucket-list": "2027 Dreams",
+      "phase3-ending": "Night Sky",
+      "our-forever": "Our Forever",
+    };
+    return names[stage] ?? "Our Universe";
+  }, [newYearPhase, stage]);
 
-  const showPhase3Nav =
-    stage === "love-quiz" ||
-    stage === "gift-box" ||
-    stage === "bucket-list";
+  const handleToggleTilt = useCallback(async () => {
+    if (tiltEnabled) {
+      setTiltEnabled(false);
+      resetTilt();
+      return;
+    }
+    const granted = await requestTiltPermission();
+    if (granted) setTiltEnabled(true);
+  }, [requestTiltPermission, resetTilt, tiltEnabled]);
+
+  const handleNavigateStage = useCallback(
+    (target: ExperienceStage) => {
+      setSelectedMemoryId(null);
+      setGiftBiggestSurprise(false);
+      if (target === "love-letter") {
+        enterLetter();
+        return;
+      }
+      if (target === "our-forever") {
+        setFinaleStep("seq1-universe");
+        setFinaleHoldProgress(0);
+      }
+      if (target === "newyear") {
+        celebrationStartedRef.current = false;
+        setNewYearPhase("approaching-2026");
+      }
+      setStage(target);
+    },
+    [enterLetter]
+  );
 
   return (
-    <main className="relative min-h-dvh w-full overflow-x-hidden">
+    <MotionConfig
+      reducedMotion={
+        effectiveCapabilities.prefersReducedMotion ? "always" : "user"
+      }
+    >
+      <main className="relative min-h-dvh w-full flex flex-col overflow-x-hidden">
       {/* Persistent adaptive 3D WebGL stage */}
       {capabilitiesReady && (
         <UniverseCanvas
@@ -480,7 +730,11 @@ export function UniverseExperience({
           finaleHoldProgress={finaleHoldProgress}
           midnightUnlocked={midnightUnlocked}
           pointer={effectivePointer}
-          capabilities={capabilities}
+          capabilities={effectiveCapabilities}
+          autoAdaptQuality={qualityMode === "auto"}
+          onPerformanceDowngrade={() =>
+            setPerfDowngradeSteps((prev) => Math.min(2, prev + 1))
+          }
           onSelectMemory={(id) => {
             const idx = content.memories.findIndex((m) => m.id === id);
             if (idx >= 0) setGalleryActiveIndex(idx);
@@ -489,13 +743,8 @@ export function UniverseExperience({
           onTapSeal={handleTapSeal}
           onPullGiftRibbon={handlePullGiftRibbon}
           onCanvasReady={() => setAssetsReady(true)}
-          onWebGLError={() =>
-            setCapabilities((prev) => ({
-              ...prev,
-              webglSupported: false,
-              tier: "minimal",
-            }))
-          }
+          onWebGLError={() => setWebglLost(true)}
+          onWebGLRestore={() => setWebglLost(false)}
         />
       )}
 
@@ -503,159 +752,107 @@ export function UniverseExperience({
       <BackgroundEffects
         stage={stage}
         isBrightWorld={isBrightWorld}
-        petalCount={capabilities.petalCount}
+        petalCount={effectiveCapabilities.petalCount}
         pointer={effectivePointer}
-        reducedMotion={capabilities.prefersReducedMotion}
-        webglSupported={capabilities.webglSupported}
+        reducedMotion={effectiveCapabilities.prefersReducedMotion}
+        webglSupported={effectiveCapabilities.webglSupported}
       />
+
+      {/* Reserved Non-Overlapping Mobile Control Header & Collapsible Menu */}
+      {stage !== "loading" && (
+        <MobileControlHeader
+          stage={stage}
+          stageBadge={stageBadge}
+          isBrightWorld={isBrightWorld}
+          music={music}
+          qualityMode={qualityMode}
+          effectiveTier={effectiveCapabilities.tier}
+          reducedMotionOverride={effectiveCapabilities.prefersReducedMotion}
+          tiltEnabled={tiltEnabled}
+          tiltSupported={tiltSupported}
+          onReplay={handleReplay}
+          onNavigateStage={handleNavigateStage}
+          onToggleTilt={() => void handleToggleTilt()}
+          onToggleReducedMotion={() => setReducedMotionOverride((prev) => !prev)}
+          onChangeQuality={(mode) => {
+            setPerfDowngradeSteps(0);
+            setQualityMode(mode);
+          }}
+        />
+      )}
 
       <RomanticMicroInteractions
         enabled={isPhase2Stage || isPhase3Stage}
-        reducedMotion={capabilities.prefersReducedMotion}
-        isTouchDevice={capabilities.isTouchDevice}
+        reducedMotion={effectiveCapabilities.prefersReducedMotion}
+        isTouchDevice={effectiveCapabilities.isTouchDevice}
       />
 
-      {/* Discreet Phase 2 Chapter Switcher */}
-      {showPhase2Nav && (
-        <nav
-          aria-label="Story Chapters"
-          className="fixed top-4 left-4 sm:top-6 sm:left-6 z-40 flex items-center gap-1 rounded-full liquid-glass-light px-2 py-1 text-[11px] font-sans font-medium text-[#261327] max-w-[calc(100vw-8.5rem)] overflow-x-auto"
-          style={{
-            marginTop: "env(safe-area-inset-top)",
-            marginLeft: "env(safe-area-inset-left)",
-          }}
-        >
-          {[
-            { id: "hero" as const, label: "2027" },
-            { id: "memories-gallery" as const, label: "Gallery" },
-            { id: "love-letter" as const, label: "Letter" },
-          ].map((item) => {
-            const active = stage === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  if (item.id === "love-letter") enterLetter();
-                  else {
-                    setSelectedMemoryId(null);
-                    setStage(item.id);
-                  }
-                }}
-                className={`min-h-[38px] rounded-full px-3 py-1 transition-all cursor-pointer shrink-0 ${
-                  active
-                    ? "bg-[#D6336C] text-[#FFF8FB]"
-                    : "text-[#261327]/75 hover:text-[#D6336C]"
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </nav>
-      )}
+      {/* Stage Overlays inside Flexbox Layout Region below Header */}
+      <div className="relative z-20 flex-1 w-full flex flex-col min-h-0">
+        <AnimatePresence mode="wait">
+          {stage === "loading" && (
+            <LoadingScreen
+              key="loading"
+              assetsReady={effectiveAssetsReady}
+              webglSupported={effectiveCapabilities.webglSupported}
+              onComplete={() => setStage("unlock")}
+            />
+          )}
 
-      {/* Discreet Phase 3 Chapter Switcher */}
-      {showPhase3Nav && (
-        <nav
-          aria-label="Phase 3 Chapters"
-          className={`fixed top-4 left-4 sm:top-6 sm:left-6 z-40 flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-sans font-medium max-w-[calc(100vw-8.5rem)] overflow-x-auto ${
-            isBrightWorld
-              ? "liquid-glass-light text-[#261327]"
-              : "liquid-glass-pill text-[#FFF8FB]"
-          }`}
-          style={{
-            marginTop: "env(safe-area-inset-top)",
-            marginLeft: "env(safe-area-inset-left)",
-          }}
-        >
-          {[
-            { id: "love-quiz" as const, label: "Quiz" },
-            { id: "gift-box" as const, label: "Gift" },
-            { id: "bucket-list" as const, label: "Dreams" },
-          ].map((item) => {
-            const active = stage === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setStage(item.id)}
-                className={`rounded-full px-2.5 py-1 transition-all cursor-pointer shrink-0 ${
-                  active
-                    ? "bg-[#D6336C] text-[#FFF8FB]"
-                    : "opacity-80 hover:opacity-100"
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </nav>
-      )}
+          {stage === "unlock" && (
+            <HeartUnlock
+              key="unlock"
+              holdProgress={holdProgress}
+              onHoldProgressChange={setHoldProgress}
+              onUnlockComplete={() => setStage("portal")}
+              webglSupported={effectiveCapabilities.webglSupported}
+              reducedMotion={effectiveCapabilities.prefersReducedMotion}
+              girlfriendName={customisation?.girlfriendName}
+              welcomeGreeting={customisation?.welcomeGreeting}
+              welcomeSubtitle={customisation?.welcomeSubtitle}
+            />
+          )}
 
-      {/* Upgraded Floating Glass Music Player & Replay Controls */}
-      <MusicController
-        track={content.music}
-        hasCustomAudioFile={hasCustomAudioFile}
-        hasCoverArt={hasCoverArt}
-        isBrightWorld={isBrightWorld}
-        onReplay={handleReplay}
-        showReplay={stage !== "loading"}
-        enabled={customisation?.music.enabled ?? true}
-        loop={customisation?.music.loop ?? true}
-      />
+          {stage === "portal" && (
+            <PortalTransitionOverlay
+              key="portal"
+              progress={portalProgress}
+              onSkip={() => {
+                celebrationStartedRef.current = false;
+                setNewYearPhase("approaching-2026");
+                setMorphProgress(0);
+                setApproachProgress(0);
+                setStage("newyear");
+              }}
+            />
+          )}
 
-      {/* Stage Overlays */}
-      <AnimatePresence>
-        {stage === "loading" && (
-          <LoadingScreen
-            key="loading"
-            assetsReady={effectiveAssetsReady}
-            webglSupported={capabilities.webglSupported}
-            onComplete={() => setStage("unlock")}
-          />
-        )}
-
-        {stage === "unlock" && (
-          <HeartUnlock
-            key="unlock"
-            holdProgress={holdProgress}
-            onHoldProgressChange={setHoldProgress}
-            onUnlockComplete={() => setStage("portal")}
-            webglSupported={capabilities.webglSupported}
-            reducedMotion={capabilities.prefersReducedMotion}
-            girlfriendName={customisation?.girlfriendName}
-            welcomeGreeting={customisation?.welcomeGreeting}
-            welcomeSubtitle={customisation?.welcomeSubtitle}
-          />
-        )}
-
-        {stage === "portal" && (
-          <PortalTransitionOverlay key="portal" progress={portalProgress} />
-        )}
-
-        {stage === "newyear" && (
-          <NewYearTransitionOverlay
-            key="newyear"
-            phase={newYearPhase}
-            isPastMidnight={isPastMidnight}
-            webglSupported={capabilities.webglSupported}
-            girlfriendName={customisation?.girlfriendName}
-            preMidnightQuote={customisation?.newYearQuote}
-            celebrationHeading={customisation?.newYearCelebrationHeading}
-            celebrationLines={customisation?.newYearCelebrationLines}
-            onTriggerPreview={startCelebrationSequence}
-            onMidnightReached={handleMidnightReached}
-            onContinueToHero={() => setStage("hero")}
-          />
-        )}
+          {stage === "newyear" && (
+            <NewYearTransitionOverlay
+              key="newyear"
+              phase={newYearPhase}
+              isPastMidnight={isPastMidnight}
+              webglSupported={effectiveCapabilities.webglSupported}
+              girlfriendName={customisation?.girlfriendName}
+              preMidnightQuote={customisation?.newYearQuote}
+              celebrationHeading={customisation?.newYearCelebrationHeading}
+              celebrationLines={customisation?.newYearCelebrationLines}
+              onTriggerPreview={startCelebrationSequence}
+              onMidnightReached={handleMidnightReached}
+              onSkipMorph={() => {
+                setMorphProgress(1);
+                setNewYearPhase("celebrating-2027");
+              }}
+              onContinueToHero={() => setStage("hero")}
+            />
+          )}
 
         {stage === "hero" && (
           <RomanticHero
             key="hero"
             pointer={effectivePointer}
-            webglSupported={capabilities.webglSupported}
-            reducedMotion={capabilities.prefersReducedMotion}
+            webglSupported={effectiveCapabilities.webglSupported}
+            reducedMotion={effectiveCapabilities.prefersReducedMotion}
             girlfriendName={customisation?.girlfriendName}
             authorName={customisation?.authorName}
             heading={customisation?.heroTitle}
@@ -686,7 +883,7 @@ export function UniverseExperience({
             quotes={content.quotes}
             activeIndex={galleryActiveIndex}
             selectedMemory={selectedMemory}
-            webglSupported={capabilities.webglSupported}
+            webglSupported={effectiveCapabilities.webglSupported}
             onActiveIndexChange={setGalleryActiveIndex}
             onSelectMemory={(mem) => setSelectedMemoryId(mem ? mem.id : null)}
             onContinueToLetter={enterLetter}
@@ -698,8 +895,8 @@ export function UniverseExperience({
             key="love-letter"
             letter={content.loveLetter}
             envelopeState={envelopeState}
-            webglSupported={capabilities.webglSupported}
-            reducedMotion={capabilities.prefersReducedMotion}
+            webglSupported={effectiveCapabilities.webglSupported}
+            reducedMotion={effectiveCapabilities.prefersReducedMotion}
             onTapSeal={handleTapSeal}
             onReplayLetter={handleReplayLetter}
             onContinueToEnding={() => setStage("phase2-ending")}
@@ -718,7 +915,7 @@ export function UniverseExperience({
         {stage === "quiz-entrance" && (
           <QuizEntranceOverlay
             key="quiz-entrance"
-            webglSupported={capabilities.webglSupported}
+            webglSupported={effectiveCapabilities.webglSupported}
             onStartQuiz={() => setStage("love-quiz")}
             onSkipToGift={() => setStage("gift-box")}
           />
@@ -741,7 +938,7 @@ export function UniverseExperience({
           <GiftBoxOverlay
             key="gift-box"
             isOpen={giftOpen}
-            webglSupported={capabilities.webglSupported}
+            webglSupported={effectiveCapabilities.webglSupported}
             biggestSurpriseActive={giftBiggestSurprise}
             onBiggestSurpriseChange={setGiftBiggestSurprise}
             onPullRibbon={handlePullGiftRibbon}
@@ -765,6 +962,10 @@ export function UniverseExperience({
             onUpdateSelection={(bucketList) => {
               updateSessionDraft({ bucketList });
               void submissionService.syncBucketList(bucketList, dbConfigured);
+            }}
+            onSubmitSelection={async (bucketList) => {
+              updateSessionDraft({ bucketList });
+              return submissionService.submitBucketList(bucketList, dbConfigured);
             }}
             onContinueToEnding={() => setStage("phase3-ending")}
           />
@@ -815,8 +1016,8 @@ export function UniverseExperience({
             initialMidnightPhotoSrc={
               customisation?.midnightSurprisePhotoSrc ?? ""
             }
-            webglSupported={capabilities.webglSupported}
-            reducedMotion={capabilities.prefersReducedMotion}
+            webglSupported={effectiveCapabilities.webglSupported}
+            reducedMotion={effectiveCapabilities.prefersReducedMotion}
             onMidnightUnlockedChange={setMidnightUnlocked}
             onReplayStory={handleReplay}
             onViewMemories={() => {
@@ -825,7 +1026,9 @@ export function UniverseExperience({
             }}
           />
         )}
-      </AnimatePresence>
+        </AnimatePresence>
+      </div>
     </main>
+    </MotionConfig>
   );
 }

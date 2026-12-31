@@ -61,6 +61,14 @@ export function RomanticMicroInteractions({
   const nextIdRef = useRef(1);
   const lastSparkleTimeRef = useRef(0);
   const downPointRef = useRef<{ x: number; y: number } | null>(null);
+  const timersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
 
   useEffect(() => {
     if (!enabled || reducedMotion) return;
@@ -72,7 +80,6 @@ export function RomanticMicroInteractions({
     const handlePointerUp = (e: PointerEvent) => {
       const start = downPointRef.current;
       downPointRef.current = null;
-      // Ignore drags/scroll gestures (> 14px travel)
       if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 14) {
         return;
       }
@@ -80,7 +87,7 @@ export function RomanticMicroInteractions({
       const target = e.target as HTMLElement | null;
       if (
         target?.closest(
-          "input, textarea, select, label, [contenteditable='true']"
+          "button, a, input, textarea, select, label, [role='button'], [contenteditable='true']"
         )
       ) {
         return;
@@ -97,13 +104,6 @@ export function RomanticMicroInteractions({
           size: 14,
           driftX: -12,
         },
-        {
-          id: baseId + 1,
-          x: e.clientX + 9,
-          y: e.clientY - 5,
-          size: 11,
-          driftX: 13,
-        },
       ];
 
       const newRipple: TapRipple = {
@@ -112,37 +112,36 @@ export function RomanticMicroInteractions({
         y: e.clientY,
       };
 
-      const newParticles: TapBurstParticle[] = Array.from({ length: 4 }, (_, i) => {
-        const angle = (i / 4) * Math.PI * 2 + 0.35;
+      const newParticles: TapBurstParticle[] = Array.from({ length: 3 }, (_, i) => {
+        const angle = (i / 3) * Math.PI * 2 + 0.35;
         return {
           id: baseId + 3 + i,
           x: e.clientX,
           y: e.clientY,
-          dx: Math.cos(angle) * 26,
-          dy: Math.sin(angle) * 26,
+          dx: Math.cos(angle) * 24,
+          dy: Math.sin(angle) * 24,
           color: BURST_COLORS[i % BURST_COLORS.length],
         };
       });
 
-      setTapHearts((prev) => [...prev.slice(-6), ...newHearts]);
-      setRipples((prev) => [...prev.slice(-3), newRipple]);
-      setParticles((prev) => [...prev.slice(-12), ...newParticles]);
+      setTapHearts((prev) => [...prev.slice(-4), ...newHearts]);
+      setRipples((prev) => [...prev.slice(-2), newRipple]);
+      setParticles((prev) => [...prev.slice(-6), ...newParticles]);
 
-      window.setTimeout(() => {
-        setTapHearts((prev) =>
-          prev.filter((h) => h.id < baseId || h.id > baseId + 1)
-        );
+      const tid = window.setTimeout(() => {
+        setTapHearts((prev) => prev.filter((h) => h.id !== baseId));
         setRipples((prev) => prev.filter((r) => r.id !== newRipple.id));
         setParticles((prev) =>
-          prev.filter((p) => p.id < baseId + 3 || p.id > baseId + 6)
+          prev.filter((p) => p.id < baseId + 3 || p.id > baseId + 5)
         );
-      }, 900);
+      }, 850);
+      timersRef.current.push(tid);
     };
 
     const handlePointerMove = (e: PointerEvent) => {
       if (isTouchDevice || e.pointerType === "touch") return;
       const now = performance.now();
-      if (now - lastSparkleTimeRef.current < 62) return;
+      if (now - lastSparkleTimeRef.current < 85) return;
       lastSparkleTimeRef.current = now;
 
       const id = nextIdRef.current++;
@@ -150,12 +149,13 @@ export function RomanticMicroInteractions({
         id,
         x: e.clientX + (Math.random() - 0.5) * 14,
         y: e.clientY + (Math.random() - 0.5) * 14,
-        size: 5 + Math.random() * 5,
+        size: 5 + Math.random() * 4,
       };
-      setSparkles((prev) => [...prev.slice(-8), sparkle]);
-      window.setTimeout(() => {
+      setSparkles((prev) => [...prev.slice(-6), sparkle]);
+      const tid = window.setTimeout(() => {
         setSparkles((prev) => prev.filter((s) => s.id !== id));
       }, 650);
+      timersRef.current.push(tid);
     };
 
     window.addEventListener("pointerdown", handlePointerDown, { passive: true });

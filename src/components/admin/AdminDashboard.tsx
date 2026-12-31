@@ -288,7 +288,7 @@ export function AdminDashboard({ dbConfigured }: { dbConfigured: boolean }) {
             type="button"
             onClick={() => setMobileMenuOpen(true)}
             aria-label="Open menu"
-            className="p-2 rounded-xl bg-[#FFE4EF] text-[#D6336C]"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl bg-[#FFE4EF] text-[#D6336C]"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -303,7 +303,7 @@ export function AdminDashboard({ dbConfigured }: { dbConfigured: boolean }) {
         <button
           type="button"
           onClick={() => setActiveSection("notifications")}
-          className="relative p-2 rounded-full bg-[#FFE4EF] text-[#D6336C]"
+          className="relative min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-[#FFE4EF] text-[#D6336C]"
           aria-label="View notifications"
         >
           <Bell className="w-4 h-4" />

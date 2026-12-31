@@ -174,7 +174,7 @@ export function HeartUnlock({
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 1.06, transition: { duration: 0.28, ease: "easeOut" } }}
       transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-      className={`fixed inset-0 z-20 flex flex-col items-center justify-between py-10 sm:py-14 px-6 safe-inset-padding select-none ${
+      className={`relative z-20 flex-1 min-h-full w-full flex flex-col items-center justify-between px-4 sm:px-6 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] select-none ${
         isUnlocked ? "pointer-events-none" : ""
       }`}
       aria-label="Unlock Our Universe"
@@ -195,9 +195,9 @@ export function HeartUnlock({
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, delay: 0.1 }}
-        className="relative z-10 text-center max-w-md pt-2 sm:pt-4"
+        className="relative z-10 text-center max-w-md pt-1 shrink-0"
       >
-        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight text-[#FFF8FB] text-glow-rose">
+        <h1 className="font-serif text-[clamp(1.65rem,6vw,2.75rem)] font-medium tracking-tight text-[#FFF8FB] text-glow-rose leading-tight">
           {welcomeGreeting
             .toLowerCase()
             .includes(girlfriendName.toLowerCase()) ? (
@@ -231,10 +231,11 @@ export function HeartUnlock({
             startHold();
           }}
           onPointerUp={endHold}
+          onPointerCancel={endHold}
           onKeyDown={handleKeyDown}
           onKeyUp={handleKeyUp}
           onContextMenu={(e) => e.preventDefault()}
-          className="relative flex items-center justify-center w-60 h-60 sm:w-68 sm:h-68 rounded-full cursor-pointer touch-none outline-none focus-visible:ring-2 focus-visible:ring-[#FFB7D5]/80 focus-visible:ring-offset-4 focus-visible:ring-offset-[#261327]"
+          className="relative flex items-center justify-center w-[clamp(184px,52vw,248px)] h-[clamp(184px,52vw,248px)] rounded-full cursor-pointer touch-none outline-none focus-visible:ring-2 focus-visible:ring-[#FFB7D5]/80 focus-visible:ring-offset-4 focus-visible:ring-offset-[#261327]"
         >
           {/* Ambient aura ring */}
           <div
@@ -312,7 +313,7 @@ export function HeartUnlock({
           type="button"
           onClick={handleAccessibleUnlock}
           disabled={autoUnlocking}
-          className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-sans text-[#FFE4EF]/90 hover:text-[#FFF8FB] hover:border-[#FFB7D5]/60 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+          className="liquid-glass-pill min-h-[44px] inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-sans text-[#FFE4EF] hover:text-[#FFF8FB] hover:border-[#FFB7D5]/60 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
         >
           <Sparkles className="w-3.5 h-3.5 text-[#E8C5A0]" />
           <span>{UNIVERSE_CONFIG.unlock.accessibleActionLabel}</span>

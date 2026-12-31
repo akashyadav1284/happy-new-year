@@ -30,6 +30,7 @@ export interface QuizQuestion {
   type: QuizQuestionType;
   prompt: string;
   hint?: string;
+  placeholder?: string;
   options?: QuizOption[];
   /** For `photo_based` questions */
   photoSrc?: string;
@@ -140,6 +141,7 @@ export interface BucketListItem {
   title: string;
   category: string;
   isCustom?: boolean;
+  selectedByGuest?: boolean;
 }
 
 export interface BucketListSelection {

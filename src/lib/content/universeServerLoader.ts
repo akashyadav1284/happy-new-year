@@ -329,6 +329,7 @@ export async function loadUniverseForViewer(): Promise<LoadedUniversePayload> {
               type: q.type as Phase3ContentBundle["quizQuestions"][number]["type"],
               prompt: q.prompt,
               hint: q.hint || undefined,
+              placeholder: q.placeholder || undefined,
               options: q.options?.length
                 ? q.options.map((o) => ({
                     id: String(o.id),
@@ -417,6 +418,7 @@ export async function loadUniverseForViewer(): Promise<LoadedUniversePayload> {
               title: b.title,
               category: b.category,
               isCustom: b.isCustom,
+              selectedByGuest: Boolean(b.selectedByGuest),
             }))
           : fallbackPhase3.bucketListItems,
     };

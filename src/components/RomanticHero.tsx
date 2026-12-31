@@ -75,56 +75,53 @@ export function RomanticHero({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-      className="relative z-20 min-h-dvh w-full flex flex-col items-center justify-between px-6 py-10 sm:py-14 safe-inset-padding select-none"
+      className="relative z-20 flex-1 min-h-full w-full flex flex-col items-center justify-between px-4 sm:px-6 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] select-none"
       aria-label="Our Universe 2027"
     >
       {/* Subtle top signature */}
-      <div data-hero-stagger className="pt-2 text-center">
-        <p className="font-sans text-[11px] sm:text-xs uppercase tracking-[0.28em] text-[#D6336C]/80">
+      <div data-hero-stagger className="pt-1 text-center shrink-0">
+        <p className="font-sans text-[11px] sm:text-xs uppercase tracking-[0.24em] text-[#D6336C]/85 font-semibold">
           For {girlfriendName} • By {authorName}
         </p>
       </div>
 
-      {/* Center spacer where the large floating 3D liquid-glass heart lives */}
+      {/* Center spacer reserving dedicated viewport region for the 3D liquid-glass heart */}
       <div
-        className="flex-1 flex flex-col items-center justify-end sm:justify-center w-full max-w-2xl text-center transition-transform duration-300 ease-out"
+        className="flex-1 flex flex-col items-center justify-between w-full max-w-2xl text-center transition-transform duration-300 ease-out"
         style={parallaxStyle}
       >
-        {!webglSupported && (
-          <div className="mb-4">
-            <GlassHeartFallback size={160} />
-          </div>
-        )}
+        <div className="flex-1 min-h-[150px] sm:min-h-[210px] w-full flex items-center justify-center">
+          {!webglSupported && <GlassHeartFallback size={140} />}
+        </div>
 
-        {/* Push copy gracefully beneath/around the floating 3D heart */}
-        <div className="mt-36 sm:mt-44 flex flex-col items-center">
+        <div className="flex flex-col items-center px-2">
           <h1
             data-hero-stagger
-            className="font-serif text-4xl sm:text-6xl md:text-7xl font-medium tracking-tight text-[#261327] drop-shadow-[0_4px_24px_rgba(255,248,251,0.95)]"
+            className="font-serif text-[clamp(2rem,8.5vw,4.25rem)] font-medium tracking-tight text-[#261327] drop-shadow-[0_4px_24px_rgba(255,248,251,0.95)] leading-tight"
           >
             {heading}
           </h1>
 
           <div
             data-hero-stagger
-            className="mt-1 sm:mt-2 font-script text-4xl sm:text-5xl md:text-6xl text-[#D6336C] text-glow-gold"
+            className="mt-0.5 sm:mt-1.5 font-script text-[clamp(2.25rem,8vw,3.75rem)] text-[#D6336C] text-glow-gold leading-none"
           >
             {UNIVERSE_CONFIG.hero.year}
           </div>
 
           <p
             data-hero-stagger
-            className="mt-4 sm:mt-5 font-serif italic text-lg sm:text-2xl text-[#261327]/85 leading-relaxed whitespace-pre-line max-w-lg"
+            className="mt-3 sm:mt-4 font-serif italic text-[clamp(1rem,4vw,1.45rem)] text-[#261327]/90 leading-relaxed whitespace-pre-line max-w-lg"
           >
             {subtitle}
           </p>
 
           {/* Animated liquid-glass CTA */}
-          <div data-hero-stagger className="mt-7 sm:mt-9">
+          <div data-hero-stagger className="mt-5 sm:mt-7">
             <button
               type="button"
               onClick={onExploreStory}
-              className="group relative liquid-glass-light inline-flex items-center gap-3 rounded-full px-8 py-4 text-sm sm:text-base font-sans font-semibold text-[#D6336C] shadow-[0_18px_48px_rgba(214,51,108,0.24)] hover:shadow-[0_22px_58px_rgba(214,51,108,0.34)] hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 cursor-pointer overflow-hidden"
+              className="group relative liquid-glass-light min-h-[46px] inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-sm sm:text-base font-sans font-semibold text-[#D6336C] shadow-[0_16px_42px_rgba(214,51,108,0.24)] hover:shadow-[0_20px_52px_rgba(214,51,108,0.34)] hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 cursor-pointer overflow-hidden"
             >
               <span
                 className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/55 to-transparent"
@@ -140,7 +137,7 @@ export function RomanticHero({
       {/* Subtle rotating romantic whisper at bottom */}
       <div
         data-hero-stagger
-        className="mt-6 h-10 flex items-center justify-center text-center max-w-md"
+        className="mt-4 min-h-[44px] flex items-center justify-center text-center max-w-md px-2 shrink-0"
       >
         <AnimatePresence mode="wait">
           <motion.p
@@ -149,7 +146,7 @@ export function RomanticHero({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.55 }}
-            className="font-sans text-xs sm:text-sm text-[#261327]/65 tracking-wide"
+            className="font-sans text-xs sm:text-sm text-[#261327]/75 tracking-wide leading-snug"
           >
             “{quotes[quoteIdx % quotes.length] ?? UNIVERSE_CONFIG.hero.romanticQuotes[0]}”
           </motion.p>

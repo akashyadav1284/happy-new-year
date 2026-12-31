@@ -69,11 +69,23 @@ export async function requireGuestOrAdmin(): Promise<
   return { ok: true };
 }
 
-export function buildCookieOptions(maxAgeSeconds = 60 * 60 * 24 * 7) {
+function isHttpsRequest(request?: Request): boolean {
+  if (!request) return process.env.NODE_ENV === "production";
+  const forwardedProto = request.headers.get("x-forwarded-proto");
+  if (forwardedProto) {
+    return forwardedProto.split(",")[0].trim().toLowerCase() === "https";
+  }
+  return request.url.startsWith("https://");
+}
+
+export function buildCookieOptions(
+  maxAgeSeconds = 60 * 60 * 24 * 7,
+  request?: Request
+) {
   return {
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: process.env.NODE_ENV === "production",
+    secure: isHttpsRequest(request),
     path: "/",
     maxAge: maxAgeSeconds,
   };

@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import React, { useEffect, useMemo, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { createHeartGeometry } from "@/lib/three/heartGeometry";
 import type { PerformanceTier, PointerOffset } from "@/types/universe";
@@ -21,6 +21,8 @@ export interface GlassHeartProps {
   reducedMotion?: boolean;
   /** Whether to show expanding light ripples around the heart */
   showRipples?: boolean;
+  /** Disable multi-pass refraction on mobile viewports for smooth 60fps */
+  isMobile?: boolean;
   /** Fade/burst state during portal transition */
   burstScale?: number;
   /** Opacity multiplier (0..1) */
@@ -44,9 +46,11 @@ export function GlassHeart({
   tier = "balanced",
   reducedMotion = false,
   showRipples = true,
+  isMobile = false,
   burstScale = 1,
   visibility = 1,
 }: GlassHeartProps) {
+  const { viewport } = useThree();
   const groupRef = useRef<THREE.Group>(null);
   const coreMatRef = useRef<THREE.MeshStandardMaterial>(null);
   const outerMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
@@ -55,15 +59,29 @@ export function GlassHeart({
 
   const heartGeometry = useMemo(() => {
     return createHeartGeometry({
-      curveSegments: tier === "high" ? 48 : tier === "balanced" ? 34 : 24,
-      bevelSegments: tier === "high" ? 14 : tier === "balanced" ? 10 : 6,
+      curveSegments: tier === "high" ? 36 : tier === "balanced" ? 26 : 18,
+      bevelSegments: tier === "high" ? 10 : tier === "balanced" ? 7 : 5,
     });
   }, [tier]);
 
   const rippleGeometry = useMemo(
-    () => new THREE.RingGeometry(1.18, 1.24, 64),
+    () => new THREE.RingGeometry(1.18, 1.24, 48),
     []
   );
+
+  useEffect(() => {
+    return () => {
+      heartGeometry.dispose();
+      rippleGeometry.dispose();
+    };
+  }, [heartGeometry, rippleGeometry]);
+
+  // Keep heart comfortably 75-85% of available narrow/short viewport region
+  const boundedScale = Math.min(
+    scale,
+    Math.max(0.46, Math.min(viewport.width * 0.25, viewport.height * 0.2))
+  );
+  const useTransmissionPass = tier === "high" && !isMobile;
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -79,7 +97,7 @@ export function GlassHeart({
 
     const pulse = reducedMotion ? 0.15 : cardiacPulse(beatPhaseRef.current);
     const beatScale = 1 + pulse * (0.055 + holdProgress * 0.065);
-    const targetScale = scale * beatScale * burstScale;
+    const targetScale = boundedScale * beatScale * burstScale;
 
     group.scale.setScalar(
       THREE.MathUtils.lerp(group.scale.x, targetScale, 0.18)
@@ -105,8 +123,11 @@ export function GlassHeart({
     }
 
     if (outerMatRef.current) {
-      const baseOpacity =
-        tier === "high" ? 0.96 : tier === "balanced" ? 0.74 : 0.82;
+      const baseOpacity = useTransmissionPass
+        ? 0.96
+        : tier === "balanced"
+        ? 0.76
+        : 0.84;
       outerMatRef.current.opacity = baseOpacity * visibility;
       outerMatRef.current.emissiveIntensity =
         (0.16 + pulse * 0.25 + holdProgress * 0.95) * visibility;
@@ -132,9 +153,9 @@ export function GlassHeart({
 
   return (
     <group ref={groupRef} position={position}>
-      {/* Outer translucent liquid-glass heart */}
+      {/* Outer translucent liquid-glass heart (multi-pass transmission desktop-only) */}
       <mesh geometry={heartGeometry} renderOrder={2}>
-        {tier === "high" ? (
+        {useTransmissionPass ? (
           <meshPhysicalMaterial
             ref={outerMatRef}
             color="#FFD9E8"

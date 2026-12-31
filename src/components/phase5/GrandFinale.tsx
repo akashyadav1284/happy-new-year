@@ -281,7 +281,7 @@ export function GrandFinaleOverlay({
           else goPrev();
         }
       }}
-      className="relative z-20 min-h-dvh w-full flex flex-col items-center justify-between px-4 sm:px-6 pt-16 pb-6 safe-inset-padding"
+      className="relative z-20 flex-1 min-h-full w-full flex flex-col items-center justify-between px-4 sm:px-6 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
       aria-label="Our Forever Grand Finale"
     >
       {/* Golden flash transition during Sequence 4 completion */}
@@ -292,9 +292,9 @@ export function GrandFinaleOverlay({
         />
       )}
 
-      {/* Top Subtle Chapter Progress & Quick Controls */}
-      <div className="mobile-portrait-shell flex items-center justify-between gap-2 z-30">
-        <span className="rounded-full bg-[#261327]/85 backdrop-blur-xl border border-[#FFB7D5]/45 px-3 py-1.5 text-[10px] sm:text-xs font-sans uppercase tracking-[0.2em] text-[#E8C5A0] shadow-lg">
+      {/* Non-overlapping Finale Sub-header Bar */}
+      <div className="mobile-portrait-shell flex items-center justify-between gap-2 z-20 shrink-0">
+        <span className="rounded-full bg-[#261327]/85 border border-[#FFB7D5]/40 px-3 py-1.5 text-[10px] sm:text-xs font-sans uppercase tracking-[0.2em] text-[#E8C5A0] shadow-lg">
           Our Forever • {currentIdx + 1}/{STEP_ORDER.length}
         </span>
 
@@ -303,11 +303,11 @@ export function GrandFinaleOverlay({
             <button
               type="button"
               onClick={() => onStepChange("seq1-universe")}
-              aria-label="Replay Grand Finale"
-              className="rounded-full bg-[#261327]/85 backdrop-blur-xl border border-[#FFB7D5]/45 min-h-[44px] min-w-[44px] px-3 text-xs font-sans text-[#FFE4EF] inline-flex items-center justify-center gap-1 cursor-pointer shadow-lg hover:bg-[#D6336C]/80 transition-colors"
+              aria-label="Restart Our Forever finale"
+              className="rounded-full bg-[#261327]/85 border border-[#FFB7D5]/40 min-h-[44px] min-w-[44px] px-3 text-xs font-sans text-[#FFE4EF] inline-flex items-center justify-center gap-1 cursor-pointer hover:bg-[#D6336C]/80 transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Replay</span>
+              <span className="hidden sm:inline">Restart</span>
             </button>
           )}
           {step !== "final-ending" && (
@@ -315,7 +315,7 @@ export function GrandFinaleOverlay({
               type="button"
               onClick={goNext}
               aria-label="Skip to next finale sequence"
-              className="rounded-full bg-[#261327]/85 backdrop-blur-xl border border-[#FFB7D5]/45 min-h-[44px] min-w-[44px] px-3 text-xs font-sans text-[#FFF8FB] inline-flex items-center justify-center gap-1 cursor-pointer shadow-lg hover:bg-[#D6336C]/80 transition-colors"
+              className="rounded-full bg-[#261327]/85 border border-[#FFB7D5]/40 min-h-[44px] min-w-[44px] px-3 text-xs font-sans text-[#FFF8FB] inline-flex items-center justify-center gap-1 cursor-pointer hover:bg-[#D6336C]/80 transition-colors"
             >
               <span>Skip</span>
               <SkipForward className="w-3.5 h-3.5" />
@@ -325,7 +325,7 @@ export function GrandFinaleOverlay({
       </div>
 
       {/* Centered Portrait Content Stage */}
-      <div className="mobile-portrait-shell my-auto py-4 flex flex-col items-center justify-center text-center">
+      <div className="mobile-portrait-shell flex-1 py-3 flex flex-col items-center justify-center text-center">
         <AnimatePresence mode="wait">
           {/* SEQUENCE 1 — THE SILENT UNIVERSE */}
           {step === "seq1-universe" && (
@@ -369,11 +369,13 @@ export function GrandFinaleOverlay({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="w-full flex flex-col items-center gap-5"
+              className="w-full flex-1 flex flex-col items-center justify-between gap-4"
             >
-              {!webglSupported && <GlassHeartFallback size={160} />}
+              <div className="flex-1 min-h-[150px] sm:min-h-[210px] w-full flex items-center justify-center">
+                {!webglSupported && <GlassHeartFallback size={140} />}
+              </div>
 
-              <div className="mt-32 sm:mt-36 rounded-[30px] bg-[#261327]/88 backdrop-blur-2xl border border-[#FFB7D5]/45 px-6 py-5 w-full shadow-[0_24px_70px_rgba(0,0,0,0.65)]">
+              <div className="rounded-[28px] bg-[#261327]/88 backdrop-blur-md border border-[#FFB7D5]/45 px-5 py-5 w-full shadow-[0_20px_60px_rgba(0,0,0,0.65)]">
                 <p className="font-script text-3xl sm:text-4xl text-[#FFB7D5] drop-shadow">
                   {authorName} ♡ {girlfriendName}
                 </p>
@@ -525,11 +527,11 @@ export function GrandFinaleOverlay({
               exit={{ opacity: 0 }}
               className="w-full space-y-4"
             >
-              <div className="rounded-[32px] bg-[#FFF8FB]/94 backdrop-blur-xl border-2 border-[#E8C5A0]/70 p-6 sm:p-8 text-left text-[#261327] shadow-2xl max-h-[66dvh] overflow-y-auto">
+              <div className="rounded-[28px] bg-[#FFF8FB]/94 backdrop-blur-md border-2 border-[#E8C5A0]/70 p-5 sm:p-8 text-left text-[#261327] shadow-2xl max-h-[58dvh] overflow-y-auto">
                 <p className="text-[11px] font-sans uppercase tracking-[0.22em] text-[#D6336C] font-semibold mb-3 text-center">
                   From {authorName}&apos;s Heart To {girlfriendName}
                 </p>
-                <div className="font-serif text-sm sm:text-base leading-relaxed whitespace-pre-wrap text-[#261327]/90">
+                <div className="font-serif text-base leading-relaxed whitespace-pre-wrap text-[#261327]/90">
                   {finaleFinalMessage}
                 </div>
                 <div className="mt-6 pt-5 border-t border-[#FFB7D5]/55 text-center space-y-1">

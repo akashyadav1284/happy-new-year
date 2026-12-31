@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import type { PerformanceTier } from "@/types/universe";
 
@@ -57,13 +57,14 @@ export function Fireworks3D({
   tier = "balanced",
   reducedMotion = false,
 }: Fireworks3DProps) {
+  const { gl } = useThree();
   const heartPointsRef = useRef<THREE.Points>(null);
   const confettiRef = useRef<THREE.InstancedMesh>(null);
 
-  const burstCount = tier === "high" ? 5 : tier === "balanced" ? 4 : 2;
-  const ptsPerBurst = tier === "high" ? 130 : tier === "balanced" ? 90 : 54;
+  const burstCount = tier === "high" ? 4 : tier === "balanced" ? 3 : 2;
+  const ptsPerBurst = tier === "high" ? 96 : tier === "balanced" ? 64 : 42;
   const totalPts = burstCount * ptsPerBurst;
-  const confettiCount = tier === "high" ? 160 : tier === "balanced" ? 95 : 42;
+  const confettiCount = tier === "high" ? 100 : tier === "balanced" ? 56 : 26;
 
   const bursts = useMemo<BurstSpec[]>(() => {
     const specs: BurstSpec[] = [
@@ -192,10 +193,10 @@ export function Fireworks3D({
   const uniforms = useMemo(
     () => ({
       uPixelRatio: {
-        value: typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 2) : 1.5,
+        value: Math.min(gl.getPixelRatio(), 1.5),
       },
     }),
-    []
+    [gl]
   );
 
   useFrame((state) => {

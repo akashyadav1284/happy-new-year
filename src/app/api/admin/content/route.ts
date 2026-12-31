@@ -281,11 +281,12 @@ export async function PUT(request: Request) {
             })
           : [];
         return {
-          id: sanitizeId(q.id) || `q-${idx + 1}`,
+          id: sanitizeId(q.id) || `admin-q-${Date.now()}-${idx + 1}`,
           order: idx + 1,
           type: sanitizeString(q.type, 40) || "short_text",
           prompt: sanitizeString(q.prompt, 500),
           hint: sanitizeString(q.hint, 300),
+          placeholder: sanitizeString(q.placeholder, 200),
           options: opts,
           photoAssetPath: sanitizeString(q.photoAssetPath, 400),
           blankParts: sanitizeStringArray(q.blankParts, 20, 200),

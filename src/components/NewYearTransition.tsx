@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { motion, AnimatePresence } from "framer-motion";
@@ -60,23 +60,32 @@ export function NewYearTransition3D({
   tier,
   reducedMotion,
 }: NewYearTransition3DProps) {
-  const { viewport } = useThree();
+  const { gl, viewport } = useThree();
   const groupRef = useRef<THREE.Group>(null);
   const digit6Ref = useRef<THREE.Mesh>(null);
   const digit7Ref = useRef<THREE.Mesh>(null);
   const morphPointsRef = useRef<THREE.Points>(null);
 
-  const morphCount = tier === "high" ? 900 : tier === "balanced" ? 560 : 260;
+  const morphCount = tier === "high" ? 680 : tier === "balanced" ? 380 : 180;
 
   const geometries = useMemo(() => {
-    const segs = tier === "minimal" ? 18 : 28;
-    const bev = tier === "minimal" ? 4 : 7;
+    const segs = tier === "minimal" ? 16 : 24;
+    const bev = tier === "minimal" ? 4 : 6;
     const g2 = createDigitGeometry("2", { curveSegments: segs, bevelSegments: bev });
     const g0 = createDigitGeometry("0", { curveSegments: segs, bevelSegments: bev });
     const g6 = createDigitGeometry("6", { curveSegments: segs, bevelSegments: bev });
     const g7 = createDigitGeometry("7", { curveSegments: segs, bevelSegments: bev });
     return { g2, g0, g6, g7 };
   }, [tier]);
+
+  useEffect(() => {
+    return () => {
+      geometries.g2.dispose();
+      geometries.g0.dispose();
+      geometries.g6.dispose();
+      geometries.g7.dispose();
+    };
+  }, [geometries]);
 
   const morphData = useMemo(() => {
     const startPts = sampleGeometrySurfacePoints(geometries.g6, morphCount);
@@ -123,14 +132,17 @@ export function NewYearTransition3D({
   const uniforms = useMemo(
     () => ({
       uPixelRatio: {
-        value: typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 2) : 1.5,
+        value: Math.min(gl.getPixelRatio(), 1.5),
       },
     }),
-    []
+    [gl]
   );
 
-  // Responsive scale so "2026" / "2027" always fits comfortably on narrow mobile screens
-  const responsiveScale = Math.min(1.05, Math.max(0.46, viewport.width / 6.8));
+  // Responsive scale considering BOTH viewport width and height so "2026"/"2027" never clips on short/narrow phones
+  const responsiveScale = Math.min(
+    1.0,
+    Math.max(0.42, Math.min(viewport.width / 7.1, viewport.height / 7.6))
+  );
   const isCelebrating = phase === "celebrating-2027";
 
   useFrame((state) => {
@@ -412,6 +424,7 @@ export interface NewYearTransitionOverlayProps {
   celebrationLines?: readonly string[];
   onTriggerPreview: () => void;
   onMidnightReached: () => void;
+  onSkipMorph?: () => void;
   onContinueToHero: () => void;
 }
 
@@ -425,6 +438,7 @@ export function NewYearTransitionOverlay({
   celebrationLines = UNIVERSE_CONFIG.newYear.celebrationLines,
   onTriggerPreview,
   onMidnightReached,
+  onSkipMorph,
   onContinueToHero,
 }: NewYearTransitionOverlayProps) {
   const isCelebrating = phase === "celebrating-2027";
@@ -436,11 +450,11 @@ export function NewYearTransitionOverlay({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.8 }}
-      className="fixed inset-0 z-20 flex flex-col items-center justify-between py-10 sm:py-14 px-6 safe-inset-padding select-none"
+      className="relative z-20 flex-1 min-h-full w-full flex flex-col items-center justify-between px-4 sm:px-6 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] select-none"
       aria-label="Goodbye 2026, Hello 2027"
     >
       {/* Top poetic caption */}
-      <div className="relative z-10 w-full max-w-2xl text-center pt-4 min-h-[72px] flex items-center justify-center">
+      <div className="relative z-10 w-full max-w-2xl text-center pt-1 min-h-[56px] flex items-center justify-center shrink-0">
         <AnimatePresence mode="wait">
           {!isCelebrating ? (
             <motion.p
@@ -449,7 +463,7 @@ export function NewYearTransitionOverlay({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.7 }}
-              className="font-serif italic text-lg sm:text-2xl text-[#FFF8FB]/95 text-glow-rose"
+              className="font-serif italic text-[clamp(1rem,4vw,1.5rem)] text-[#FFF8FB]/95 text-glow-rose"
             >
               {preMidnightQuote}
             </motion.p>
@@ -461,7 +475,7 @@ export function NewYearTransitionOverlay({
               transition={{ duration: 0.9, delay: 0.25 }}
               className="flex flex-col items-center"
             >
-              <h2 className="font-serif text-2xl sm:text-4xl md:text-5xl font-medium text-[#261327] drop-shadow-[0_2px_18px_rgba(255,248,251,0.9)]">
+              <h2 className="font-serif text-[clamp(1.5rem,6vw,2.75rem)] font-medium text-[#261327] drop-shadow-[0_2px_18px_rgba(255,248,251,0.9)] leading-tight">
                 {celebrationHeading
                   .toLowerCase()
                   .includes(girlfriendName.toLowerCase()) ? (
@@ -480,9 +494,9 @@ export function NewYearTransitionOverlay({
         </AnimatePresence>
       </div>
 
-      {/* Non-WebGL center sculpture fallback */}
-      {!webglSupported && (
-        <div className="relative z-10 flex flex-col items-center justify-center my-auto">
+      {/* Dedicated center stage for 3D 2026 -> 2027 sculpture or WebGL fallback */}
+      <div className="relative z-10 flex-1 min-h-[140px] sm:min-h-[200px] w-full flex flex-col items-center justify-center">
+        {!webglSupported && (
           <motion.div
             key={isCelebrating ? "2027" : "2026"}
             initial={{ opacity: 0, scale: 0.9 }}
@@ -496,8 +510,8 @@ export function NewYearTransitionOverlay({
           >
             {isCelebrating ? "2027" : "2026"}
           </motion.div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Bottom area: Countdown + Preview before midnight OR Celebration lines + Continue */}
       <div className="relative z-10 w-full max-w-xl flex flex-col items-center text-center gap-5 pb-2">
@@ -518,7 +532,7 @@ export function NewYearTransitionOverlay({
               <button
                 type="button"
                 onClick={onTriggerPreview}
-                className="liquid-glass inline-flex items-center gap-2.5 rounded-full px-6 py-3 text-sm sm:text-base font-sans font-medium text-[#FFF8FB] hover:border-[#FFB7D5]/65 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+                className="liquid-glass-pill min-h-[46px] inline-flex items-center gap-2.5 rounded-full px-6 py-3 text-sm sm:text-base font-sans font-medium text-[#FFF8FB] hover:border-[#FFB7D5]/65 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
               >
                 <Sparkles className="w-4 h-4 text-[#E8C5A0]" />
                 <span>{UNIVERSE_CONFIG.newYear.previewButtonLabel}</span>
@@ -527,15 +541,26 @@ export function NewYearTransitionOverlay({
           )}
 
           {isMorphing && (
-            <motion.p
+            <motion.div
               key="morphing-whisper"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="font-serif italic text-base sm:text-lg text-[#FFE4EF]/90"
+              className="flex flex-col items-center gap-3"
             >
-              Turning the page to 2027...
-            </motion.p>
+              <p className="font-serif italic text-base sm:text-lg text-[#FFE4EF]/90">
+                Turning the page to 2027...
+              </p>
+              {onSkipMorph && (
+                <button
+                  type="button"
+                  onClick={onSkipMorph}
+                  className="min-h-[44px] rounded-full bg-[#261327]/75 border border-[#FFB7D5]/45 px-5 py-2 text-xs font-sans font-semibold text-[#FFE4EF] cursor-pointer"
+                >
+                  Skip to 2027 →
+                </button>
+              )}
+            </motion.div>
           )}
 
           {isCelebrating && (
@@ -564,7 +589,7 @@ export function NewYearTransitionOverlay({
               <button
                 type="button"
                 onClick={onContinueToHero}
-                className="liquid-glass-light inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-sm sm:text-base font-sans font-semibold text-[#D6336C] hover:scale-[1.03] active:scale-[0.98] transition-all cursor-pointer shadow-[0_14px_40px_rgba(214,51,108,0.22)]"
+                className="liquid-glass-light min-h-[46px] inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-sm sm:text-base font-sans font-semibold text-[#D6336C] hover:scale-[1.03] active:scale-[0.98] transition-all cursor-pointer shadow-[0_14px_40px_rgba(214,51,108,0.22)]"
               >
                 <span>{UNIVERSE_CONFIG.newYear.continueButtonLabel}</span>
                 <ArrowRight className="w-4 h-4" />

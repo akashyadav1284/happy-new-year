@@ -91,7 +91,10 @@ export function LoveLetter3D({
     };
   }, [flapGeo, paperTex, sealHeartGeo]);
 
-  const envScale = Math.min(1.05, Math.max(0.62, viewport.width / 4.2));
+  const envScale = Math.min(
+    1.0,
+    Math.max(0.54, Math.min(viewport.width / 4.4, viewport.height / 5.4))
+  );
 
   useFrame((state) => {
     const cam = state.camera;
@@ -99,10 +102,12 @@ export function LoveLetter3D({
 
     const targetZ =
       envelopeState === "opened"
-        ? 6.4
+        ? 6.6
         : viewport.width < 5
-        ? 5.6
-        : 4.8;
+        ? viewport.height < 6
+          ? 6.3
+          : 5.8
+        : 4.9;
 
     cam.position.x = THREE.MathUtils.lerp(
       cam.position.x,
@@ -325,39 +330,43 @@ export function LoveLetterOverlay({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.7 }}
-      className="pointer-events-none relative z-20 min-h-dvh w-full flex flex-col items-center justify-between px-4 sm:px-6 pt-16 pb-6 safe-inset-padding"
+      className="pointer-events-none relative z-20 flex-1 min-h-full w-full flex flex-col items-center justify-between px-4 sm:px-6 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
       aria-label={letter.chapterTitle}
     >
       {/* Chapter Header */}
-      <header className="text-center max-w-lg">
+      <header className="text-center max-w-lg shrink-0">
         <span className="font-sans text-[10px] sm:text-xs uppercase tracking-[0.26em] text-[#D6336C]/80 font-semibold">
           Chapter IV • Love Letter
         </span>
-        <h2 className="mt-1 font-serif text-2xl sm:text-4xl font-medium text-[#261327]">
+        <h2 className="mt-1 font-serif text-[clamp(1.45rem,5.5vw,2.25rem)] font-medium text-[#261327] leading-tight">
           {letter.chapterTitle}
         </h2>
         {envelopeState !== "opened" && (
-          <p className="mt-1.5 font-serif italic text-base sm:text-lg text-[#D6336C]">
+          <p className="mt-1 font-serif italic text-[clamp(0.95rem,3.6vw,1.15rem)] text-[#D6336C]">
             {letter.envelopePrompt}
           </p>
         )}
       </header>
 
-      {/* Non-WebGL 2D Envelope Fallback */}
-      {!webglSupported && envelopeState !== "opened" && (
-        <div className="pointer-events-auto my-auto flex flex-col items-center">
-          <button
-            type="button"
-            onClick={onTapSeal}
-            className="relative w-72 sm:w-80 h-48 rounded-2xl bg-gradient-to-br from-[#FFE4EF] to-[#FFB7D5] border-2 border-[#E8C5A0] shadow-2xl flex flex-col items-center justify-center cursor-pointer hover:scale-[1.03] active:scale-[0.98] transition-transform"
-          >
-            <div className="w-14 h-14 rounded-full bg-[#C91F49] border-2 border-[#E8C5A0] shadow-lg flex items-center justify-center">
-              <Heart className="w-6 h-6 text-[#FFE4EF] fill-[#FFE4EF]" />
+      {/* Center visual zone for 3D envelope or non-WebGL fallback when not opened */}
+      {envelopeState !== "opened" && (
+        <div className="flex-1 min-h-[160px] sm:min-h-[210px] w-full flex flex-col items-center justify-center">
+          {!webglSupported && (
+            <div className="pointer-events-auto flex flex-col items-center">
+              <button
+                type="button"
+                onClick={onTapSeal}
+                className="relative w-64 sm:w-80 h-44 rounded-2xl bg-gradient-to-br from-[#FFE4EF] to-[#FFB7D5] border-2 border-[#E8C5A0] shadow-2xl flex flex-col items-center justify-center cursor-pointer hover:scale-[1.03] active:scale-[0.98] transition-transform"
+              >
+                <div className="w-14 h-14 rounded-full bg-[#C91F49] border-2 border-[#E8C5A0] shadow-lg flex items-center justify-center">
+                  <Heart className="w-6 h-6 text-[#FFE4EF] fill-[#FFE4EF]" />
+                </div>
+                <span className="mt-3 font-serif italic text-sm text-[#261327]">
+                  Tap wax seal to open
+                </span>
+              </button>
             </div>
-            <span className="mt-3 font-serif italic text-sm text-[#261327]">
-              Tap wax seal to open
-            </span>
-          </button>
+          )}
         </div>
       )}
 
@@ -369,11 +378,11 @@ export function LoveLetterOverlay({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-auto my-3 w-full max-w-xl rounded-[28px] bg-[#FFF8FB]/92 backdrop-blur-xl border border-[#E8C5A0]/65 shadow-[0_24px_70px_rgba(214,51,108,0.18)] p-6 sm:p-8 flex flex-col"
+            className="pointer-events-auto my-3 w-full max-w-xl rounded-[26px] bg-[#FFF8FB]/94 backdrop-blur-md border border-[#E8C5A0]/70 shadow-[0_20px_60px_rgba(214,51,108,0.18)] p-5 sm:p-8 flex flex-col"
           >
             <div
               ref={scrollContainerRef}
-              className="h-[44dvh] sm:h-[46dvh] overflow-y-auto pr-2 space-y-4 text-[#261327]"
+              className="max-h-[50dvh] min-h-[180px] overflow-y-auto pr-2 space-y-4 text-[#261327]"
             >
               <p className="font-serif text-base sm:text-lg leading-relaxed whitespace-pre-wrap">
                 {visibleText}
@@ -410,7 +419,7 @@ export function LoveLetterOverlay({
                   <button
                     type="button"
                     onClick={() => setRevealedCount(totalChars)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#FFE4EF] px-3.5 py-1.5 text-xs font-sans font-medium text-[#D6336C] hover:bg-[#FFB7D5]/60 cursor-pointer"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full bg-[#FFE4EF] px-4 py-2 text-xs font-sans font-semibold text-[#D6336C] hover:bg-[#FFB7D5]/60 cursor-pointer"
                   >
                     <FastForward className="w-3.5 h-3.5" />
                     <span>Skip typing</span>
@@ -420,7 +429,7 @@ export function LoveLetterOverlay({
                 <button
                   type="button"
                   onClick={handleReplay}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#FFE4EF] px-3.5 py-1.5 text-xs font-sans font-medium text-[#261327]/80 hover:bg-[#FFB7D5]/60 cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full bg-[#FFE4EF] px-4 py-2 text-xs font-sans font-semibold text-[#261327]/85 hover:bg-[#FFB7D5]/60 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Replay letter</span>
@@ -442,7 +451,7 @@ export function LoveLetterOverlay({
           <MagneticButton
             type="button"
             onClick={onTapSeal}
-            className="liquid-glass-light inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-sm sm:text-base font-sans font-semibold text-[#D6336C] shadow-xl hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+            className="liquid-glass-light min-h-[46px] inline-flex items-center gap-2.5 rounded-full px-7 py-3 text-sm sm:text-base font-sans font-semibold text-[#D6336C] shadow-xl hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
           >
             <Heart className="w-4 h-4 fill-[#FF699E]/35" />
             <span>Open My Letter ♡</span>
@@ -450,16 +459,25 @@ export function LoveLetterOverlay({
         )}
 
         {envelopeState === "opening" && (
-          <p className="font-serif italic text-sm text-[#D6336C]">
-            Breaking the seal...
-          </p>
+          <div className="flex flex-col items-center gap-2">
+            <p className="font-serif italic text-sm text-[#D6336C]">
+              Breaking the seal...
+            </p>
+            <button
+              type="button"
+              onClick={onContinueToEnding}
+              className="min-h-[44px] rounded-full bg-[#FFF8FB]/85 border border-[#FFB7D5] px-4 py-2 text-xs font-sans font-semibold text-[#D6336C] cursor-pointer"
+            >
+              Skip →
+            </button>
+          </div>
         )}
 
         {envelopeState === "opened" && (
           <MagneticButton
             type="button"
             onClick={onContinueToEnding}
-            className="liquid-glass-light inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-sm sm:text-base font-sans font-semibold text-[#D6336C] shadow-xl hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+            className="liquid-glass-light min-h-[46px] inline-flex items-center gap-2.5 rounded-full px-7 py-3 text-sm sm:text-base font-sans font-semibold text-[#D6336C] shadow-xl hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
           >
             <span>Continue ♡</span>
             <ArrowRight className="w-4 h-4" />

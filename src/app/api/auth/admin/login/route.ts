@@ -66,7 +66,11 @@ export async function POST(request: Request) {
     }
 
     const response = NextResponse.json({ ok: true });
-    response.cookies.set(ADMIN_COOKIE_NAME, token, buildCookieOptions());
+    response.cookies.set(
+      ADMIN_COOKIE_NAME,
+      token,
+      buildCookieOptions(60 * 60 * 24 * 7, request)
+    );
     return response;
   } catch {
     return NextResponse.json(

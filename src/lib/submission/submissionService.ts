@@ -39,6 +39,10 @@ export interface SubmissionService {
     bucketList: BucketListSelection,
     dbConfigured: boolean
   ): Promise<void>;
+  submitBucketList(
+    bucketList: BucketListSelection,
+    dbConfigured: boolean
+  ): Promise<{ ok: boolean; mode: "mongodb" | "local-preview"; error?: string }>;
   submitWish(text: string, dbConfigured: boolean): Promise<boolean>;
 }
 
@@ -86,6 +90,20 @@ function createEmptySubmission(sessionId: string): Phase3SessionSubmission {
     bucketList: { selectedIds: [], customIdeas: [] },
     submittedAt: null,
   };
+}
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs = 10000
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = globalThis.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    globalThis.clearTimeout(timer);
+  }
 }
 
 class HybridSubmissionService implements SubmissionService {
@@ -208,11 +226,15 @@ class HybridSubmissionService implements SubmissionService {
 
     const submissionId = `quiz-${sessionId}-${Date.now()}`;
     try {
-      const res = await fetch("/api/submissions/quiz", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ submissionId, sessionId, answers }),
-      });
+      const res = await fetchWithTimeout(
+        "/api/submissions/quiz",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ submissionId, sessionId, answers }),
+        },
+        12000
+      );
       const data = (await res.json()) as {
         error?: string;
         submissionId?: string;
@@ -282,15 +304,19 @@ class HybridSubmissionService implements SubmissionService {
 
     const submissionId = `reply-${payload.sessionId}-${Date.now()}`;
     try {
-      const res = await fetch("/api/submissions/reply", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          submissionId,
-          sessionId: payload.sessionId,
-          personalReply: payload.personalReply,
-        }),
-      });
+      const res = await fetchWithTimeout(
+        "/api/submissions/reply",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            submissionId,
+            sessionId: payload.sessionId,
+            personalReply: payload.personalReply,
+          }),
+        },
+        12000
+      );
       const data = (await res.json()) as {
         error?: string;
         submissionId?: string;
@@ -337,11 +363,15 @@ class HybridSubmissionService implements SubmissionService {
   ): Promise<void> {
     if (!dbConfigured) return;
     try {
-      await fetch("/api/submissions/games", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId, gamePreferences }),
-      });
+      await fetchWithTimeout(
+        "/api/submissions/games",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessionId, gamePreferences }),
+        },
+        8000
+      );
     } catch {
       // Non-blocking sync
     }
@@ -353,24 +383,67 @@ class HybridSubmissionService implements SubmissionService {
   ): Promise<void> {
     if (!dbConfigured) return;
     try {
-      await fetch("/api/submissions/bucket-list", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(bucketList),
-      });
+      await fetchWithTimeout(
+        "/api/submissions/bucket-list",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(bucketList),
+        },
+        8000
+      );
     } catch {
       // Non-blocking sync
+    }
+  }
+
+  async submitBucketList(
+    bucketList: BucketListSelection,
+    dbConfigured: boolean
+  ): Promise<{ ok: boolean; mode: "mongodb" | "local-preview"; error?: string }> {
+    if (!dbConfigured) {
+      return { ok: true, mode: "local-preview" };
+    }
+    try {
+      const res = await fetchWithTimeout(
+        "/api/submissions/bucket-list",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...bucketList, finalized: true }),
+        },
+        12000
+      );
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        return {
+          ok: false,
+          mode: "mongodb",
+          error: data.error || "Could not deliver your 2027 demands right now.",
+        };
+      }
+      return { ok: true, mode: "mongodb" };
+    } catch {
+      return {
+        ok: false,
+        mode: "mongodb",
+        error: "Slow connection or timeout while delivering your demands. Please retry.",
+      };
     }
   }
 
   async submitWish(text: string, dbConfigured: boolean): Promise<boolean> {
     if (!dbConfigured) return false;
     try {
-      const res = await fetch("/api/submissions/wishes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
-      });
+      const res = await fetchWithTimeout(
+        "/api/submissions/wishes",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        },
+        8000
+      );
       return res.ok;
     } catch {
       return false;

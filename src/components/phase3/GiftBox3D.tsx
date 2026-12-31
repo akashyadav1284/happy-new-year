@@ -155,7 +155,10 @@ export function GiftBox3D({
   }, [geometries, sparkleGeo, tagTexture]);
 
   const isCompact = viewport.width < 5;
-  const boxScale = Math.min(0.98, Math.max(0.62, viewport.width / 4.4));
+  const boxScale = Math.min(
+    0.95,
+    Math.max(0.52, Math.min(viewport.width / 4.6, viewport.height / 5.8))
+  );
 
   useFrame((state) => {
     const cam = state.camera;
@@ -168,15 +171,15 @@ export function GiftBox3D({
     );
     cam.position.y = THREE.MathUtils.lerp(
       cam.position.y,
-      (isCompact ? 0.45 : 0.65) + (reducedMotion ? 0 : -pointer.y * 0.18),
+      (isCompact ? 0.35 : 0.55) + (reducedMotion ? 0 : -pointer.y * 0.18),
       0.06
     );
     cam.position.z = THREE.MathUtils.lerp(
       cam.position.z,
-      isCompact ? 6.4 : 5.0,
+      isCompact ? (viewport.height < 6 ? 7.2 : 6.6) : 5.2,
       0.06
     );
-    cam.lookAt(0, isCompact ? -0.15 : 0.1, 0);
+    cam.lookAt(0, isCompact ? -0.1 : 0.08, 0);
 
     if (groupRef.current) {
       groupRef.current.rotation.y = THREE.MathUtils.lerp(

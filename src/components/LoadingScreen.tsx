@@ -109,13 +109,13 @@ export function LoadingScreen({
       initial={{ opacity: 1 }}
       animate={{ opacity: completed ? 0 : 1 }}
       transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-      className={`fixed inset-0 z-30 flex flex-col items-center justify-center px-6 safe-inset-padding select-none ${
+      className={`fixed inset-0 z-30 flex flex-col items-center justify-center px-5 safe-inset-padding select-none overflow-y-auto ${
         completed ? "pointer-events-none" : ""
       }`}
       aria-label="Loading Our Universe 2027"
     >
       {/* Central circular progress ring framed around the 3D glass heart */}
-      <div className="relative flex items-center justify-center w-56 h-56 sm:w-64 sm:h-64">
+      <div className="relative flex items-center justify-center w-[clamp(180px,48vw,240px)] h-[clamp(180px,48vw,240px)] shrink-0">
         <svg
           className="absolute inset-0 w-full h-full -rotate-90"
           viewBox="0 0 212 212"

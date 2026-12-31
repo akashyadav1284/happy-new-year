@@ -17,11 +17,14 @@ export default function AdminLoginPage() {
 
     setLoading(true);
     setError(null);
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 10000);
     try {
       const res = await fetch("/api/auth/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
+        signal: controller.signal,
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
@@ -32,8 +35,10 @@ export default function AdminLoginPage() {
       router.push("/admin");
       router.refresh();
     } catch {
-      setError("Network error while signing in.");
+      setError("Network error while signing in. Please retry.");
       setLoading(false);
+    } finally {
+      window.clearTimeout(timer);
     }
   };
 
@@ -75,7 +80,7 @@ export default function AdminLoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your admin password"
                 required
-                className="w-full rounded-full bg-[#FFF8FB]/12 border border-[#FFB7D5]/35 pl-11 pr-4 py-3 text-sm text-[#FFF8FB] placeholder:text-[#FFE4EF]/40 focus:outline-none focus:ring-2 focus:ring-[#FF699E]"
+                className="w-full rounded-full bg-[#FFF8FB]/12 border border-[#FFB7D5]/35 pl-11 pr-4 py-3 text-base text-[#FFF8FB] placeholder:text-[#FFE4EF]/40 focus:outline-none focus:ring-2 focus:ring-[#FF699E]"
               />
             </div>
           </div>
@@ -92,7 +97,7 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-full bg-gradient-to-r from-[#FF699E] to-[#D6336C] text-white py-3.5 text-sm font-sans font-semibold shadow-xl hover:brightness-110 active:scale-[0.99] disabled:opacity-60 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full min-h-[48px] rounded-full bg-gradient-to-r from-[#FF699E] to-[#D6336C] text-white py-3.5 text-sm font-sans font-semibold shadow-xl hover:brightness-110 active:scale-[0.99] disabled:opacity-60 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>{loading ? "Verifying..." : "Enter Dashboard"}</span>
             <ArrowRight className="w-4 h-4" />

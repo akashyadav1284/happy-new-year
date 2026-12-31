@@ -200,7 +200,7 @@ export function GiftBoxOverlay({
           else selectGiftIndex(activeIdx - 1);
         }
       }}
-      className="pointer-events-none relative z-20 min-h-dvh w-full flex flex-col items-center justify-between px-4 sm:px-6 pt-16 pb-6 safe-inset-padding select-none"
+      className="pointer-events-none relative z-20 flex-1 min-h-full w-full flex flex-col items-center justify-between px-4 sm:px-6 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] select-none"
       aria-label="A Little Surprise For My Guddu"
     >
       {/* Floating Kiss & Heart Explosions */}
@@ -272,39 +272,45 @@ export function GiftBoxOverlay({
         )}
       </AnimatePresence>
 
-      {/* Top Header — sits cleanly above 3D gift */}
-      <header className="mobile-portrait-shell text-center pointer-events-auto">
+      {/* Top Header — dedicated region above 3D gift */}
+      <header className="mobile-portrait-shell text-center pointer-events-auto shrink-0">
         <span className="font-sans text-[10px] sm:text-xs uppercase tracking-[0.26em] text-[#D6336C]/85 font-semibold">
           {biggestSurpriseActive
             ? "Akash ❤️ Guddu • The Biggest Surprise"
             : "For Guddu • Special Surprise"}
         </span>
-        <h2 className="mt-1 font-serif text-2xl sm:text-3xl font-medium text-[#261327]">
+        <h2 className="mt-1 font-serif text-[clamp(1.4rem,5.2vw,2rem)] font-medium text-[#261327] leading-tight">
           A Little Surprise For My Guddu 🎀
         </h2>
-        <p className="mt-1 font-serif italic text-sm text-[#D6336C]">
+        <p className="mt-1 font-serif italic text-xs sm:text-sm text-[#D6336C]">
           Baby, I have hidden something special inside.
         </p>
       </header>
 
-      {/* Non-WebGL 2D Fallback Illustration */}
-      {!webglSupported && !isOpen && (
-        <div className="my-2 pointer-events-auto">
-          <button
-            type="button"
-            onClick={handleOpenBox}
-            className="w-40 h-40 rounded-3xl bg-gradient-to-br from-[#FFB7D5] to-[#FF699E] border-2 border-[#E8C5A0] shadow-2xl flex flex-col items-center justify-center gap-1.5 text-white cursor-pointer"
-          >
-            <Gift className="w-12 h-12" />
-            <span className="font-script text-2xl">For Guddu</span>
-          </button>
-        </div>
-      )}
+      {/* Dedicated Flexible Center Region for 3D Luxury Gift Box or 2D Fallback */}
+      <div
+        className={`flex-1 w-full flex items-center justify-center ${
+          isOpen ? "min-h-[115px] sm:min-h-[145px]" : "min-h-[175px] sm:min-h-[220px]"
+        }`}
+      >
+        {!webglSupported && !isOpen && (
+          <div className="pointer-events-auto">
+            <button
+              type="button"
+              onClick={handleOpenBox}
+              className="w-36 h-36 sm:w-40 sm:h-40 rounded-3xl bg-gradient-to-br from-[#FFB7D5] to-[#FF699E] border-2 border-[#E8C5A0] shadow-2xl flex flex-col items-center justify-center gap-1.5 text-white cursor-pointer"
+            >
+              <Gift className="w-11 h-11" />
+              <span className="font-script text-2xl">For Guddu</span>
+            </button>
+          </div>
+        )}
+      </div>
 
-      {/* Bottom Interactive Card Area — Zero Overlap with 3D Center */}
-      <div className="mobile-portrait-shell pointer-events-auto mt-auto flex flex-col items-center gap-3 w-full">
+      {/* Bottom Interactive Card Area — Strictly Below 3D Stage */}
+      <div className="mobile-portrait-shell pointer-events-auto flex flex-col items-center gap-3 w-full shrink-0">
         {!isOpen ? (
-          <div className="pt-28 sm:pt-36 flex flex-col items-center gap-3 w-full">
+          <div className="flex flex-col items-center gap-3 w-full pt-2">
             <MagneticButton
               type="button"
               onClick={handleOpenBox}

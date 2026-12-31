@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Component, Suspense, lazy, useMemo } from "react";
+import React, { Component, Suspense, lazy, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
@@ -76,6 +76,41 @@ const CAMERA_OWNED_STAGES: ReadonlySet<ExperienceStage> = new Set([
   "our-forever",
 ]);
 
+/**
+ * Adaptive frame-rate safeguard with hysteresis: steps quality down once if sustained
+ * frame times exceed ~36ms (~27fps) without oscillating back and forth.
+ */
+function AdaptivePerfMonitor({
+  tier,
+  enabled,
+  onDowngrade,
+}: {
+  tier: DeviceCapabilities["tier"];
+  enabled: boolean;
+  onDowngrade: () => void;
+}) {
+  const sampleRef = useRef({ count: 0, totalMs: 0, downgraded: false });
+
+  useFrame((_, delta) => {
+    if (!enabled || tier === "minimal" || sampleRef.current.downgraded) return;
+    const ms = Math.min(delta * 1000, 120);
+    sampleRef.current.count += 1;
+    sampleRef.current.totalMs += ms;
+
+    if (sampleRef.current.count >= 75) {
+      const avg = sampleRef.current.totalMs / sampleRef.current.count;
+      sampleRef.current.count = 0;
+      sampleRef.current.totalMs = 0;
+      if (avg > 38) {
+        sampleRef.current.downgraded = true;
+        onDowngrade();
+      }
+    }
+  });
+
+  return null;
+}
+
 function CameraRig({
   stage,
   pointer,
@@ -139,6 +174,9 @@ export interface UniverseCanvasProps {
   onPullGiftRibbon: () => void;
   onCanvasReady: () => void;
   onWebGLError: () => void;
+  onWebGLRestore?: () => void;
+  onPerformanceDowngrade?: () => void;
+  autoAdaptQuality?: boolean;
 }
 
 export function UniverseCanvas({
@@ -168,6 +206,9 @@ export function UniverseCanvas({
   onPullGiftRibbon,
   onCanvasReady,
   onWebGLError,
+  onWebGLRestore,
+  onPerformanceDowngrade,
+  autoAdaptQuality = true,
 }: UniverseCanvasProps) {
   const isBrightWorld =
     (stage === "newyear" && newYearPhase === "celebrating-2027") ||
@@ -207,16 +248,16 @@ export function UniverseCanvas({
 
   const heartPosition: [number, number, number] = useMemo(() => {
     if (stage === "hero" || stage === "story-transition") {
-      return [0, capabilities.isMobileViewport ? 0.95 : 0.9, 0];
+      return [0, capabilities.isMobileViewport ? 0.55 : 0.72, 0];
     }
-    return [0, 0, 0];
+    return [0, capabilities.isMobileViewport ? 0.15 : 0, 0];
   }, [capabilities.isMobileViewport, stage]);
 
   const heartScale = useMemo(() => {
     if (stage === "hero" || stage === "story-transition") {
-      return capabilities.isMobileViewport ? 0.88 : 1.05;
+      return capabilities.isMobileViewport ? 0.72 : 0.96;
     }
-    return capabilities.isMobileViewport ? 0.82 : 0.94;
+    return capabilities.isMobileViewport ? 0.7 : 0.9;
   }, [capabilities.isMobileViewport, stage]);
 
   const particleMode =
@@ -262,11 +303,19 @@ export function UniverseCanvas({
             toneMappingExposure: 1.08,
           }}
           onCreated={({ gl }) => {
-            gl.domElement.addEventListener(
+            const canvasEl = gl.domElement;
+            canvasEl.addEventListener(
               "webglcontextlost",
               (event) => {
                 event.preventDefault();
                 onWebGLError();
+              },
+              false
+            );
+            canvasEl.addEventListener(
+              "webglcontextrestored",
+              () => {
+                onWebGLRestore?.();
               },
               false
             );
@@ -276,6 +325,12 @@ export function UniverseCanvas({
           <color
             attach="background"
             args={[isBrightWorld ? "#FFE4EF" : "#261327"]}
+          />
+
+          <AdaptivePerfMonitor
+            tier={capabilities.tier}
+            enabled={autoAdaptQuality}
+            onDowngrade={() => onPerformanceDowngrade?.()}
           />
 
           <CameraRig
@@ -355,6 +410,7 @@ export function UniverseCanvas({
               pointer={pointer}
               tier={capabilities.tier}
               reducedMotion={capabilities.prefersReducedMotion}
+              isMobile={capabilities.isMobileViewport}
               showRipples={stage === "loading" || stage === "unlock" || stage === "hero"}
               burstScale={heartBurstScale}
               visibility={heartVisibility}
