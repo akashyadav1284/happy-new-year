@@ -829,11 +829,6 @@ export function UniverseExperience({
               customisation?.certificateQuote ??
               "Out of billions of people, in this lifetime and every other, my heart chooses you."
             }
-            certificatePhotoSrc={
-              customisation?.certificatePhotoSrc ||
-              content.memories[0]?.src ||
-              ""
-            }
             serverNowMs={customisation?.serverNowMs ?? 0}
             initialMidnightUnlocked={midnightUnlocked}
             initialMidnightMessage={

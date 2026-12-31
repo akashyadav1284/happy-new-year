@@ -6,7 +6,6 @@ import { Download, Share2, Sparkles, Check } from "lucide-react";
 export interface LoveCertificateGeneratorProps {
   girlfriendName: string;
   authorName: string;
-  photoSrc?: string;
   quote: string;
   dateLabel?: string;
 }
@@ -90,7 +89,6 @@ function drawHeartPath(
 export function LoveCertificateGenerator({
   girlfriendName,
   authorName,
-  photoSrc,
   quote,
   dateLabel = "1 January 2027",
 }: LoveCertificateGeneratorProps) {
@@ -184,114 +182,99 @@ export function LoveCertificateGenerator({
       ctx.textAlign = "center";
       ctx.fillStyle = "#D6336C";
       ctx.font = "600 24px Manrope, sans-serif";
-      ctx.fillText("OUR UNIVERSE • DIGITAL KEEPSAKE", CERT_W / 2, 168);
+      ctx.fillText("OUR UNIVERSE • DIGITAL KEEPSAKE", CERT_W / 2, 210);
 
       // Certificate Main Title
       ctx.fillStyle = "#261327";
-      ctx.font = "500 72px 'Playfair Display', Georgia, serif";
-      ctx.fillText("365 More Days of Us", CERT_W / 2, 260);
+      ctx.font = "500 76px 'Playfair Display', Georgia, serif";
+      ctx.fillText("365 More Days of Us", CERT_W / 2, 315);
 
-      // Date pill
+      // Date label
       ctx.fillStyle = "#B8844A";
-      ctx.font = "italic 34px 'Playfair Display', Georgia, serif";
-      ctx.fillText(dateLabel, CERT_W / 2, 326);
+      ctx.font = "italic 36px 'Playfair Display', Georgia, serif";
+      ctx.fillText(dateLabel, CERT_W / 2, 390);
 
-      // Couple Photograph Frame (preserves aspect ratio without face cropping)
-      const frameX = 160;
-      const frameY = 385;
-      const frameW = CERT_W - 320;
-      const frameH = 620;
-
-      ctx.save();
-      drawRoundedRectPath(ctx, frameX, frameY, frameW, frameH, 28);
-      ctx.fillStyle = "#FFF8FB";
+      // Ornate Golden & Rose Heart Crest (no image rectangle)
+      const crestY = 665;
+      const crestHalo = ctx.createRadialGradient(
+        CERT_W / 2,
+        crestY,
+        24,
+        CERT_W / 2,
+        crestY,
+        220
+      );
+      crestHalo.addColorStop(0, "rgba(255, 105, 158, 0.28)");
+      crestHalo.addColorStop(0.6, "rgba(232, 197, 160, 0.16)");
+      crestHalo.addColorStop(1, "rgba(255, 248, 251, 0)");
+      ctx.fillStyle = crestHalo;
+      ctx.beginPath();
+      ctx.arc(CERT_W / 2, crestY, 220, 0, Math.PI * 2);
       ctx.fill();
-      ctx.lineWidth = 4;
+
       ctx.strokeStyle = "#E8C5A0";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(CERT_W / 2, crestY, 162, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.clip();
 
-      let photoDrawn = false;
-      if (photoSrc) {
-        try {
-          const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-            const el = new Image();
-            el.crossOrigin = "anonymous";
-            el.onload = () => resolve(el);
-            el.onerror = () => reject(new Error("img"));
-            el.src = photoSrc;
-          });
-          const scale = Math.min(
-            (frameW - 24) / Math.max(1, img.naturalWidth),
-            (frameH - 24) / Math.max(1, img.naturalHeight)
-          );
-          const drawW = img.naturalWidth * scale;
-          const drawH = img.naturalHeight * scale;
-          const dx = frameX + (frameW - drawW) / 2;
-          const dy = frameY + (frameH - drawH) / 2;
-          ctx.drawImage(img, dx, dy, drawW, drawH);
-          photoDrawn = true;
-        } catch {
-          photoDrawn = false;
-        }
-      }
+      ctx.strokeStyle = "rgba(214, 51, 108, 0.3)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(CERT_W / 2, crestY, 138, 0, Math.PI * 2);
+      ctx.stroke();
 
-      if (!photoDrawn) {
-        const phGrad = ctx.createLinearGradient(
-          frameX,
-          frameY,
-          frameX + frameW,
-          frameY + frameH
-        );
-        phGrad.addColorStop(0, "#FFE4EF");
-        phGrad.addColorStop(1, "#FFB7D5");
-        ctx.fillStyle = phGrad;
-        ctx.fillRect(frameX, frameY, frameW, frameH);
-        ctx.fillStyle = "#D6336C";
-        drawHeartPath(ctx, CERT_W / 2, frameY + frameH / 2 - 48, 4.2);
-        ctx.fill();
-      }
-      ctx.restore();
+      const heartGrad = ctx.createLinearGradient(
+        CERT_W / 2 - 90,
+        crestY - 80,
+        CERT_W / 2 + 90,
+        crestY + 95
+      );
+      heartGrad.addColorStop(0, "#FF699E");
+      heartGrad.addColorStop(1, "#D6336C");
+      ctx.fillStyle = heartGrad;
+      drawHeartPath(ctx, CERT_W / 2, crestY - 56, 5.1);
+      ctx.fill();
 
       // Names & Infinity Symbol
       ctx.fillStyle = "#D6336C";
-      ctx.font = "400 84px 'Great Vibes', Georgia, cursive";
-      ctx.fillText(`${girlfriendName}  &  ${authorName}`, CERT_W / 2, 1135);
+      ctx.font = "400 94px 'Great Vibes', Georgia, cursive";
+      ctx.fillText(`${girlfriendName}  &  ${authorName}`, CERT_W / 2, 1005);
 
       ctx.fillStyle = "#B8844A";
-      ctx.font = "400 72px Georgia, serif";
-      ctx.fillText("∞", CERT_W / 2, 1222);
+      ctx.font = "400 76px Georgia, serif";
+      ctx.fillText("∞", CERT_W / 2, 1105);
 
       // Personalised Quote
       ctx.fillStyle = "#261327";
-      ctx.font = "italic 36px 'Playfair Display', Georgia, serif";
+      ctx.font = "italic 38px 'Playfair Display', Georgia, serif";
       const endY = wrapCanvasText(
         ctx,
         `“${quote}”`,
         CERT_W / 2,
-        1310,
+        1225,
         CERT_W - 220,
-        54
+        58
       );
 
       // Decorative Gold Divider
-      const divY = Math.max(endY + 34, 1510);
+      const divY = Math.max(endY + 56, 1495);
       ctx.strokeStyle = "#E8C5A0";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(CERT_W / 2 - 180, divY);
-      ctx.lineTo(CERT_W / 2 + 180, divY);
+      ctx.moveTo(CERT_W / 2 - 190, divY);
+      ctx.lineTo(CERT_W / 2 + 190, divY);
       ctx.stroke();
 
       // Handwritten Signature + Footer
       ctx.fillStyle = "#D6336C";
-      ctx.font = "400 74px 'Great Vibes', Georgia, cursive";
-      ctx.fillText(authorName, CERT_W / 2, divY + 110);
+      ctx.font = "400 78px 'Great Vibes', Georgia, cursive";
+      ctx.fillText(authorName, CERT_W / 2, divY + 115);
 
-      ctx.fillStyle = "rgba(38, 19, 39, 0.65)";
-      ctx.font = "500 22px Manrope, sans-serif";
+      ctx.fillStyle = "rgba(38, 19, 39, 0.7)";
+      ctx.font = "600 22px Manrope, sans-serif";
       ctx.fillText(
-        "SEALED WITH LOVE FOR EVERY TOMORROW • 2027",
+        `${authorName.toUpperCase()} ♡ ${girlfriendName.toUpperCase()} • SEALED WITH LOVE • 2027`,
         CERT_W / 2,
         CERT_H - 135
       );
@@ -300,7 +283,7 @@ export function LoveCertificateGenerator({
     } finally {
       setGenerating(false);
     }
-  }, [authorName, dateLabel, girlfriendName, photoSrc, quote]);
+  }, [authorName, dateLabel, girlfriendName, quote]);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => {

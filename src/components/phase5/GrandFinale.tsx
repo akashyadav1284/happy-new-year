@@ -42,7 +42,6 @@ export interface GrandFinaleOverlayProps {
   finaleFinalMessage: string;
   finalCelebrationMessage: string;
   certificateQuote: string;
-  certificatePhotoSrc: string;
   serverNowMs: number;
   initialMidnightUnlocked: boolean;
   initialMidnightMessage: string;
@@ -64,7 +63,6 @@ export function GrandFinaleOverlay({
   finaleFinalMessage,
   finalCelebrationMessage,
   certificateQuote,
-  certificatePhotoSrc,
   serverNowMs,
   initialMidnightUnlocked,
   initialMidnightMessage,
@@ -658,7 +656,6 @@ export function GrandFinaleOverlay({
               <LoveCertificateGenerator
                 girlfriendName={girlfriendName}
                 authorName={authorName}
-                photoSrc={certificatePhotoSrc}
                 quote={certificateQuote}
               />
 
