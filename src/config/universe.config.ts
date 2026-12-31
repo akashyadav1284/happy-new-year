@@ -10,31 +10,52 @@
  * with authenticated Row-Level Security in Phase 2.
  */
 
-export const DEFAULT_FINALE_FINAL_MESSAGE = `Happy New Year, Meri Guddu! ❤️
+export const DEFAULT_FINALE_FINAL_MESSAGE = `Meri pyaari Gudduuuuu ❤️
 
-Thank you for being such a beautiful part of my life.
+First of all, I LOVEEEE YOUUUU SOOO MUCHHH YRRR! 😭❤️
 
-Tum meri favourite notification ho,
-meri favourite smile ho,
-meri favourite person ho,
-aur meri sabse pyari baby ho.
+Aapne iss saal mere saath jitna bhi time spend kiya hai na, uske liye thank you so much, baby. Sach mein yrr, aap mere liye bahut zyada special ho. Shayad main kabhi words mein explain bhi nahi kar paunga ki aap mere liye kitni important ho. 🥹❤️
 
-I want to annoy you, make you laugh,
-take care of you, hold your hand
-and create countless memories with you.
+Humari iss saal ki bahut saari achhi-achhi memories hain, aur meri bas yahi wish hai ki agle saal bhi aur uske baad har saal hum aise hi memories banate rahein, ek dusre ko pareshan karte rahein, haste rahein aur hamesha saath rahein.
 
-I don't know what the future has planned for us,
-but I know that I want you in mine.
+Pata hai Guddu, mujhe aapke saath abhi bahut kuch karna hai yrrr… 🫠💗
 
-I love you more than these words,
-more than these animations,
-and definitely more than this little website
-could ever express.
+Bahut saari dates pe jaana hai, bahut saari photos leni hain, thodi si ladaiyan karni hain, bahut saara pyaar karna hai, late-night conversations karni hain aur hazaaron kisses toh abhi pending hain meri baby kiii. 😘💋
 
-Happy New Year 2027, Babyyyy! 😘💋
+Mujhe aapke saath duniya ghoomni hai, naye experiences lene hain aur ek din saath baithkar apni purani photos dekhte hue hasna hai.
 
-Forever yours,
-Akash`;
+Aur jab hum boodhe ho jaayenge na, tab bhi mujhe aapko aise hi pareshan karna hai aur aapke nakhre uthane hain. 😂❤️
+
+Baby, meri ek aur wish hai…
+
+Aap life mein jo bhi achieve karna chahti ho, woh sab aapko mile. Aapki woh pyaari si smile kabhi kam na ho. Aap hamesha khush raho, healthy raho aur apne saare dreams poore karo. Main aapko life mein bahut successful dekhna chahta hoon aur aapki har chhoti-badi achievement pe sabse zyada khush hona chahta hoon. 🫂❤️
+
+Kabhi anjaane mein maine aapko hurt kiya ho ya aapko bura feel karwaya ho, toh uske liye I'm really sorry, baby. Main aage aur achhe se aapko samajhne ki koshish karunga.
+
+Aur haan, aapko pareshan karna band karne ka promise main bilkul nahi kar raha hoon. Woh toh mera favourite kaam hai. 😂😘
+
+Aur haan baby, aapke liye ek chhoti si shayari bhi hai… 💌
+
+Saal badalte rahenge, kahaniyan banti rahengi,
+Kabhi aap mujhe sataogi, kabhi meri shararatein chalti rahengi.
+Bas ek khwahish hai meri aane wale har saal mein,
+Aapka haath ho mere haath mein, aur muskurahat ho har haal mein.
+
+Meri bas itni si khwahish hai ki jab 31 December 2027 aaye, tab bhi main aapke liye aise hi kuch special bana raha hoon, aur hum dono ke paas iss saal se bhi zyada khoobsurat memories hon. 🥹❤️
+
+HAPPYYYY NEW YEARRRR 2027 MERI GUDDUUUUU! 🎀❤️
+
+I LOVEEEE YOUUUU SOOOOO MUCHHHH MERI BABYYYYY! 😭❤️😘💋
+
+Meri Guddu, meri baby, meri favourite person, meri jaan. 🫶🏻
+
+Mummmmmmmahhhhhhhhh! 😘😘😘💋💋💋
+
+Aapka thoda sa pagal, thoda sa irritating, lekin aapse bahuttttt zyada pyaar karne wala,
+
+Akash ❤️
+
+Akash & Guddu — 2027 to Infinity ♾️💗`;
 
 export const UNIVERSE_CONFIG = {
   partner: {
