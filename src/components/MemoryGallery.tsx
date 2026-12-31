@@ -104,6 +104,7 @@ function PolaroidFrame3D({
     let cancelled = false;
     let activeTexture: THREE.Texture | null = null;
     const loader = new THREE.TextureLoader();
+    loader.setWithCredentials(true);
 
     loader.load(
       memory.src,
@@ -113,6 +114,7 @@ function PolaroidFrame3D({
           return;
         }
         loaded.colorSpace = THREE.SRGBColorSpace;
+        loaded.needsUpdate = true;
         activeTexture = loaded;
         setPhotoTex(loaded);
       },
@@ -133,7 +135,7 @@ function PolaroidFrame3D({
 
   // Preserve original aspect ratio inside Polaroid frame (never crop faces)
   const dims = useMemo(() => {
-    const ratio = Math.max(0.58, Math.min(1.7, memory.aspectRatio || 1));
+    const ratio = Math.max(0.42, Math.min(1.75, memory.aspectRatio || 1));
     const maxDim = 1.48;
     const photoW = ratio >= 1 ? maxDim : maxDim * ratio;
     const photoH = ratio >= 1 ? maxDim / ratio : maxDim;
@@ -254,6 +256,7 @@ function PolaroidFrame3D({
       <mesh position={[0, dims.photoOffsetY, 0.018]}>
         <planeGeometry args={[dims.photoW, dims.photoH]} />
         <meshBasicMaterial
+          key={photoTex ? photoTex.uuid : "pending"}
           ref={photoMatRef}
           map={photoTex}
           color={photoTex ? "#FFFFFF" : "#FFE4EF"}

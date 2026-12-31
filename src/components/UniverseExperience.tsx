@@ -554,7 +554,11 @@ export function UniverseExperience({
         <button
           type="button"
           onClick={() => void requestTiltPermission()}
-          className="fixed bottom-4 left-4 z-40 liquid-glass-pill min-h-[44px] rounded-full px-3.5 py-2 text-[11px] font-sans text-[#FFE4EF] cursor-pointer"
+          className={`fixed bottom-4 left-4 z-40 min-h-[44px] rounded-full px-3.5 py-2 text-[11px] font-sans font-medium cursor-pointer ${
+            isBrightWorld
+              ? "liquid-glass-light text-[#D6336C]"
+              : "liquid-glass-pill text-[#FFE4EF]"
+          }`}
           style={{
             marginBottom: "env(safe-area-inset-bottom)",
             marginLeft: "env(safe-area-inset-left)",

@@ -68,6 +68,7 @@ function FinaleMemoryCard3D({
     let cancelled = false;
     let loadedTex: THREE.Texture | null = null;
     const loader = new THREE.TextureLoader();
+    loader.setWithCredentials(true);
 
     loader.load(
       memory.src,
@@ -77,6 +78,7 @@ function FinaleMemoryCard3D({
           return;
         }
         t.colorSpace = THREE.SRGBColorSpace;
+        t.needsUpdate = true;
         loadedTex = t;
         setTex(t);
       },
@@ -110,7 +112,7 @@ function FinaleMemoryCard3D({
     );
   });
 
-  const aspect = Math.max(0.65, Math.min(1.5, memory.aspectRatio || 1));
+  const aspect = Math.max(0.42, Math.min(1.75, memory.aspectRatio || 1));
   const w = aspect >= 1 ? 1.55 : 1.55 * aspect;
   const h = aspect >= 1 ? 1.55 / aspect : 1.55;
 
@@ -124,9 +126,9 @@ function FinaleMemoryCard3D({
       <mesh position={[0, 0.02, 0]}>
         <planeGeometry args={[w, h]} />
         {tex ? (
-          <meshBasicMaterial map={tex} />
+          <meshBasicMaterial key={tex.uuid} map={tex} />
         ) : (
-          <meshBasicMaterial color="#FFB7D5" />
+          <meshBasicMaterial key="loading" color="#FFB7D5" />
         )}
       </mesh>
     </group>
