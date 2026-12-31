@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-31T13:59:21.060Z",
-  "totalCount": 4,
+  "generatedAt": "2026-12-31T14:00:42.127Z",
+  "totalCount": 5,
   "categories": [
     "photos",
     "memories",
@@ -55,6 +55,17 @@
       "mimeType": "image/jpeg",
       "sizeBytes": 148302,
       "updatedAt": "2026-12-31T13:58:59.136Z"
+    },
+    {
+      "id": "assets/music/our-song.mp4",
+      "category": "music",
+      "filename": "our-song.mp4",
+      "assetPath": "assets/music/our-song.mp4",
+      "mediaUrl": "/api/media/music/our-song.mp4",
+      "mediaType": "audio",
+      "mimeType": "audio/mp4",
+      "sizeBytes": 532312,
+      "updatedAt": "2026-12-31T13:59:35.650Z"
     }
   ]
 }

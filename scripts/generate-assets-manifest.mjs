@@ -24,6 +24,7 @@ const EXTENSION_MAP = {
   ".webp": { mediaType: "image", mimeType: "image/webp" },
   ".mp3": { mediaType: "audio", mimeType: "audio/mpeg" },
   ".wav": { mediaType: "audio", mimeType: "audio/wav" },
+  ".m4a": { mediaType: "audio", mimeType: "audio/mp4" },
   ".mp4": { mediaType: "video", mimeType: "video/mp4" },
 };
 
@@ -51,14 +52,20 @@ function scanCategory(category) {
       const urlSlug = relativeSegments.map(encodeURIComponent).join("/");
       const assetPath = `assets/${relativeSegments.join("/")}`;
 
+      const isAudioFolder = category === "music" || category === "sounds";
+      const resolvedType =
+        ext === ".mp4" && isAudioFolder ? "audio" : meta.mediaType;
+      const resolvedMime =
+        ext === ".mp4" && isAudioFolder ? "audio/mp4" : meta.mimeType;
+
       results.push({
         id: assetPath,
         category,
         filename: entry.name,
         assetPath,
         mediaUrl: `/api/media/${urlSlug}`,
-        mediaType: meta.mediaType,
-        mimeType: meta.mimeType,
+        mediaType: resolvedType,
+        mimeType: resolvedMime,
         sizeBytes: stat.size,
         updatedAt: stat.mtime.toISOString(),
       });

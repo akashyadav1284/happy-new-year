@@ -12,6 +12,7 @@ const MIME_BY_EXT: Record<string, string> = {
   ".webp": "image/webp",
   ".mp3": "audio/mpeg",
   ".wav": "audio/wav",
+  ".m4a": "audio/mp4",
   ".mp4": "video/mp4",
 };
 
@@ -50,7 +51,10 @@ export async function GET(
   }
 
   const ext = path.extname(resolved).toLowerCase();
-  const contentType = MIME_BY_EXT[ext];
+  const isAudioFolder =
+    decodedParts[0] === "music" || decodedParts[0] === "sounds";
+  const contentType =
+    ext === ".mp4" && isAudioFolder ? "audio/mp4" : MIME_BY_EXT[ext];
   if (!contentType) {
     return NextResponse.json({ error: "Unsupported media type" }, { status: 415 });
   }
